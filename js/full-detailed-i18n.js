@@ -60,8 +60,6 @@ var I18nLandingController = class {
     });
   }
 };
-var I18nService = I18nLandingController;
 export {
-  I18nLandingController,
-  I18nService
+  I18nLandingController
 };

@@ -1,14 +1,14 @@
-# ParaFlow Speed Reader — Official Landing Page & Interactive Sandbox
+# Tensor Reader — Official Landing Page & Interactive Sandbox
 
 <div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Terms & EULA](https://img.shields.io/badge/License-Core%20Free%20%7C%20Terms%20%26%20EULA-blue.svg)](https://tensorreader.app/terms)
 [![Zero Telemetry](https://img.shields.io/badge/Privacy-100%25%20Local%20%7C%20Zero%20Tracking-brightgreen.svg)](#privacy--security-guarantee)
 [![WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA-success.svg)](#accessibility--motion-controls)
 [![Precompressed Assets](https://img.shields.io/badge/Compression-Gzip%20%2B%20Brotli-orange.svg)](#performance-optimization--precompression)
 [![Browser Support](https://img.shields.io/badge/Browsers-Firefox%20%7C%20Chrome%20%7C%20Safari%20%7C%20Edge-purple.svg)](#browser-compatibility)
 
-**High-performance, cognitive-science-grounded showcase and interactive web portal for the ParaFlow Speed Reader browser extension.**
+**High-performance, cognitive-science-grounded showcase and interactive web portal for the Tensor Reader browser extension.**
 
 [Live Demonstration](#live-demonstration--preview) • [Key Features](#key-features--highlights) • [Quick Start](#zero-configuration-local-preview) • [Project Structure](#repository-structure) • [Deployment](#deployment-guide) • [Privacy Pledge](#privacy--security-guarantee)
 
@@ -20,7 +20,7 @@
 
 Traditional RSVP (Rapid Serial Visual Presentation) speed-reading applications flash isolated, single words in place. While this eliminates saccadic eye movements, cognitive reading research demonstrates that it severely disrupts comprehension by depriving the brain of **parafoveal preview context**, degrading clause-boundary processing, and inducing mental disorientation.
 
-**ParaFlow** solves this cognitive bottleneck with a multi-tiered sliding-window viewport featuring:
+**Tensor Reader** solves this cognitive bottleneck with a multi-tiered sliding-window viewport featuring:
 - **Stationary Reticle Fixation:** Anchors the eye at the Optical Recognition Point (ORP, 30–40% into word length), eliminating fatigue and micro-saccades.
 - **Parafoveal Preview Lines:** Ghost lines and collapsing past-context buffers retain natural syntactic flow.
 - **Dynamic Cadence Pacing:** Punctuation weights (commas 1.3×, periods 1.6×, paragraph resets 2.0×) match the brain’s natural cognitive cadence.
@@ -31,23 +31,23 @@ This repository hosts the **production-ready static landing page**, interactive 
 
 ## Live Demonstration & Preview
 
-- **Official Web Portal:** [https://paraflow-speed-reader.github.io/Paraflow-Landing](https://paraflow-speed-reader.github.io/Paraflow-Landing)
-- **Extension Repository:** [ParaFlow-Speed-Reader](https://github.com/ParaFlow-Speed-Reader)
-- **Issue Tracker:** [Bug Reports & Feedback](https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/issues)
-- **Community RFCs:** [Feature Ideas & Discussions](https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/discussions)
+- **Official Web Portal:** [https://tensorreader.app](https://tensorreader.app)
+- **Extension Repository:** [Tensor-Speed-Reader](https://github.com/Tensor-Speed-Reader)
+- **Issue Tracker:** [Bug Reports & Feedback](https://github.com/Tensor-Speed-Reader/TensorReader-Landing/issues)
+- **Community RFCs:** [Feature Ideas & Discussions](https://github.com/Tensor-Speed-Reader/TensorReader-Landing/discussions)
 
 ---
 
 ## Key Features & Highlights
 
 ### 1. Interactive Speed Reading Simulator
-An in-page interactive workbench allowing users to experience the difference between traditional single-word flashers and ParaFlow's sliding-window ORP technology:
+An in-page interactive workbench allowing users to experience the difference between traditional single-word flashers and Tensor Reader's sliding-window ORP technology:
 - **Chunk Size Selection:** Toggle dynamically between 1-word, 2-word, and 3-word focal fields.
 - **Real-Time Reticle Highlighting:** High-contrast character fixation highlights anchored to the optimal optical recognition point.
 - **Zero CLS Dynamic Text Replacement:** Smooth, zero Cumulative Layout Shift sentence progression.
 
 ### 2. Dual Cognitive Science Matrix
-A comparative matrix contrasting conventional reading challenges against ParaFlow's neuro-ergonomic design:
+A comparative matrix contrasting conventional reading challenges against Tensor Reader's neuro-ergonomic design:
 - **Scientific Mode:** Complete citations, optical physics, and psychological theory (Keith Rayner, Just & Carpenter, McConkie).
 - **ELI10 Mode ("Explain Like I'm 10"):** Jargon-free, accessible plain English explanations with interactive slider threshold controls.
 - **Zero-CLS Dual Cell Hydration:** Pre-rendered dual text sets ensure zero layout shift when toggling reading modes.
@@ -191,8 +191,8 @@ server {
 ## Privacy & Security Guarantee
 
 - **100% Client-Side Execution:** The entire interactive reading sandbox and theme engines operate purely inside the visitor's local browser memory.
-- **Zero Third-Party Telemetry:** Zero analytics trackers, zero advertising beacons, and zero external font or script CDNs.
-- **Zero Cookie Overhead:** No cookies, local session storage tracking, or digital fingerprinting of any kind.
+- **Zero Third-Party Telemetry:** Zero advertising beacons, zero behavioral tracking cookies, and zero third-party analytics trackers. Public web pages load display typography from Google Fonts (`fonts.googleapis.com` / `fonts.gstatic.com`).
+- **Minimal On-Device Storage:** Uses `window.localStorage` strictly for theme mode, reduced-motion preference, optional storefront Easter-egg progress, and anonymized `/store/success` deduplication.
 - **Hardened Content Security Policy (CSP):** All scripts are locally bundled; zero `eval()`, zero `new Function()`, and zero remote script execution.
 
 ---
@@ -201,11 +201,10 @@ server {
 
 | Browser | Minimum Version | Status |
 | :--- | :--- | :--- |
-| **Mozilla Firefox** | 115.0 ESR+ | Full Support (Primary reference target) |
-| **Google Chrome / Chromium** | 110.0+ | Full Support |
-| **Microsoft Edge** | 110.0+ | Full Support |
-| **Apple Safari** | 16.4+ | Full Support |
-| **Mobile Browsers** | Safari iOS 16+, Chrome Android | Full Responsive Touch Support |
+| **Mozilla Firefox** | 129.0+ | Full Support (Primary reference target, native WebCrypto Ed25519) |
+| **Google Chrome / Chromium** | 137.0+ | Full Support |
+| **Microsoft Edge** | 137.0+ | Full Support |
+| **Apple Safari** | — | Coming Soon (Landing preview supported; extension release pending) |
 
 ---
 
@@ -213,9 +212,9 @@ server {
 
 We welcome feedback, issues, and ideas from readers, developers, and researchers:
 
-- 🐛 **Encountered an issue or defect?** Open a report in [GitHub Issues](https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/issues).
-- 💡 **Have an idea or architectural suggestion?** Start a thread in [GitHub Discussions](https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/discussions).
-- 📦 **Download Releases:** View packaged builds on the [Releases Page](https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/releases).
+- 🐛 **Encountered an issue or defect?** Open a report in [GitHub Issues](https://github.com/Tensor-Speed-Reader/TensorReader-Landing/issues).
+- 💡 **Have an idea or architectural suggestion?** Start a thread in [GitHub Discussions](https://github.com/Tensor-Speed-Reader/TensorReader-Landing/discussions).
+- 📦 **Download Releases:** View packaged builds on the [Releases Page](https://github.com/Tensor-Speed-Reader/TensorReader-Landing/releases).
 
 ---
 
@@ -223,10 +222,10 @@ We welcome feedback, issues, and ideas from readers, developers, and researchers
 
 1. **Rayner, K. (1998).** *Eye movements in reading and information processing: 20 years of research.* Psychological Bulletin, 124(3), 372–422. [doi:10.1037/0033-2909.124.3.372](https://doi.org/10.1037/0033-2909.124.3.372)
 2. **Just, M. A., & Carpenter, P. A. (1980).** *A theory of reading: From eye fixations to comprehension.* Psychological Review, 87(4), 329–354. [doi:10.1037/0033-295X.87.4.329](https://doi.org/10.1037/0033-295X.87.4.329)
-3. **McConkie, G. W., & Rayner, K. (1975).** *The span of the effective stimulus during a fixation in reading.* Perception & Psychophysics, 17(6), 578–586. [doi:10.1016/0010-0285(79)90009-8](https://doi.org/10.1016/0010-0285(79)90009-8)
+3. **McConkie, G. W., & Rayner, K. (1975).** *The span of the effective stimulus during a fixation in reading.* Perception & Psychophysics, 17(6), 578–586. [doi:10.3758/BF03203972](https://doi.org/10.3758/BF03203972)
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE) — see the LICENSE file for details.
+Core extension is free to use; optional paid modules are licensed under the [Tensor Reader Terms of Sale & EULA](https://tensorreader.app/terms).

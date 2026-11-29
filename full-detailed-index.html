@@ -4,14 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-i18n="pageTitle">ParaFlow Reader - Speed Reader</title>
+    <title data-i18n="pageTitle">Tensor Reader - Speed Reader</title>
     <meta name="description"
         data-i18n-content="metaDescription"
-        content="ParaFlow Reader eliminates RSVP Reader problems with cognitive context using optical recognition point foveation, and dynamic-weighted cadence.">
-    <meta property="og:title" data-i18n-content="ogTitle" content="ParaFlow Reader - Speed Reader">
+        content="Tensor Reader eliminates RSVP Reader problems with cognitive context using optical recognition point foveation, and dynamic-weighted cadence.">
+    <link rel="canonical" href="https://tensorreader.app/">
+    <meta property="og:title" data-i18n-content="ogTitle" content="Tensor Reader - Speed Reader">
     <meta property="og:description"
         data-i18n-content="ogDescription"
-        content="Preserve peripheral reading context and eliminate unvoluntary saccadic fixations with Paraflow speed reading.">
+        content="Preserve peripheral reading context and eliminate involuntary saccadic fixations with Tensor Reader speed reading.">
     <meta property="og:type" content="website">
     <meta name="color-scheme" content="dark light">
     <meta name="darkreader-lock">
@@ -280,8 +281,14 @@ a {
   box-shadow: 0 4px 14px var(--accent-amber-glow);
   transition: transform 120ms ease, box-shadow 120ms ease;
 }
-.btn-primary:hover {
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    transform: translateY(-1px);
+  }
+}
+.btn-primary.is-tap-pulse {
   transform: translateY(-1px);
+  box-shadow: 0 8px 20px var(--accent-amber-glow);
 }
 .btn-primary:active {
   transform: translateY(0);
@@ -301,9 +308,16 @@ a {
   border-radius: var(--radius-outer-sm);
   transition: background-color 150ms ease, border-color 150ms ease;
 }
-.btn-secondary:hover {
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background: var(--bg-surface-2);
+    border-color: var(--accent-cyan);
+  }
+}
+.btn-secondary.is-tap-pulse {
   background: var(--bg-surface-2);
   border-color: var(--accent-cyan);
+  transform: translateY(-1px);
 }
 .section-wrapper {
   padding-block: var(--space-4xl);
@@ -507,12 +521,21 @@ a {
 .desktop-nav {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 .primary-nav-list {
   display: flex;
   align-items: center;
   list-style: none;
   gap: var(--space-lg);
+}
+@media (max-width: 1240px) {
+  .header-inner {
+    gap: var(--space-md);
+  }
+  .primary-nav-list {
+    gap: var(--space-md);
+  }
 }
 .nav-link {
   font-size: var(--text-sm);
@@ -594,6 +617,36 @@ a {
   border-color: var(--border-strong);
   color: var(--text-primary);
 }
+.btn-header-store {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-outer-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-1);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease,
+    box-shadow 120ms ease;
+  flex-shrink: 0;
+}
+.btn-header-store:hover {
+  background: var(--accent-amber-subtle, rgba(229, 154, 53, 0.14));
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 10px var(--accent-amber-glow);
+}
+.btn-header-store:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+}
 .btn-github {
   display: inline-flex;
   align-items: center;
@@ -669,7 +722,7 @@ a {
 }
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 html {
   scrollbar-gutter: stable;
@@ -681,7 +734,10 @@ html {
 body.nav-drawer-open {
   overflow: hidden !important;
 }
-@media (max-width: 849px) {
+@media (max-width: 1125px) {
+  .header-inner {
+    gap: var(--space-sm);
+  }
   .desktop-nav {
     display: none;
   }
@@ -987,16 +1043,27 @@ body.nav-drawer-open {
     box-shadow: 0 0 12px rgba(251, 113, 133, 0.3);
     transform: translateY(-1px);
   }
-}
-@media (max-width: 480px) {
-  .header-inner {
-    gap: var(--space-xs);
+  .btn-drawer-store {
+    color: var(--accent-amber);
   }
+  .btn-drawer-store:hover {
+    background: var(--accent-amber-subtle, rgba(229, 154, 53, 0.14));
+    border-color: var(--accent-amber);
+    box-shadow: 0 0 12px var(--accent-amber-glow);
+    transform: translateY(-1px);
+  }
+}
+@media (max-width: 560px) {
   .btn-github .btn-github-text {
     display: none;
   }
   .btn-github {
     padding: 0.45rem 0.55rem;
+  }
+}
+@media (max-width: 480px) {
+  .header-inner {
+    gap: var(--space-xs);
   }
   .brand-anchor {
     font-size: var(--text-sm);
@@ -1075,7 +1142,14 @@ body.nav-drawer-open {
     color 150ms ease,
     transform 120ms ease;
 }
-.btn-hero-download:hover {
+@media (hover: hover) and (pointer: fine) {
+  .btn-hero-download:hover {
+    border-color: var(--accent-amber);
+    color: var(--accent-amber);
+    transform: translateY(-1px);
+  }
+}
+.btn-hero-download.is-tap-pulse {
   border-color: var(--accent-amber);
   color: var(--accent-amber);
   transform: translateY(-1px);
@@ -1170,12 +1244,12 @@ body.nav-drawer-open {
   justify-content: center;
 }
 .carousel-shards-backdrop {
-  --carousel-shards-parallax-step: 15%;
+  --carousel-shards-parallax-step: 12%;
   position: absolute;
   top: 0;
   left: 0;
-  width: 140%;
-  min-width: 140%;
+  width: 220%;
+  min-width: 220%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
@@ -1204,10 +1278,20 @@ body.nav-drawer-open {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: left bottom;
   pointer-events: none;
   opacity: 0;
   transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 1;
+}
+@media (max-width: 680px) {
+  .carousel-shards-backdrop {
+    top: auto;
+    bottom: 0;
+    width: 250%;
+    min-width: 250%;
+    height: clamp(260px, 44dvh, 420px);
+  }
 }
 .carousel-shards-hd.is-loaded {
   opacity: 0.35;
@@ -1411,8 +1495,10 @@ body.nav-drawer-open {
     background 220ms ease,
     box-shadow 220ms ease;
 }
-.stack-crumb:hover {
-  background: var(--text-muted);
+@media (hover: hover) and (pointer: fine) {
+  .stack-crumb:hover {
+    background: var(--text-muted);
+  }
 }
 .stack-crumb.is-active {
   width: 24px;
@@ -1441,10 +1527,12 @@ body.nav-drawer-open {
     border-color 180ms ease;
   padding: 0;
 }
-.btn-deck-cycle:hover {
-  background: var(--bg-surface-2);
-  color: var(--text-primary);
-  border-color: var(--border-strong);
+@media (hover: hover) and (pointer: fine) {
+  .btn-deck-cycle:hover {
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
 }
 .btn-deck-cycle:focus-visible {
   outline: 2px solid var(--accent-cyan);
@@ -1505,13 +1593,13 @@ body.page-ready {
       (function () {
         try {
           var storage = (typeof window !== 'undefined' && 'localStorage' in window) ? window.localStorage : null;
-          var saved = storage ? storage.getItem('paraflow_theme') : null;
+          var saved = storage ? storage.getItem('tensorreader_theme') : null;
           if (saved === 'light') {
             document.documentElement.setAttribute('data-theme', 'light');
             var cs = document.querySelector('meta[name="color-scheme"]');
             if (cs) cs.content = 'light';
           }
-          var savedMotion = storage ? storage.getItem('paraflow_motion') : null;
+          var savedMotion = storage ? storage.getItem('tensorreader_motion') : null;
           if (savedMotion === 'disabled' || (!savedMotion && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
             document.documentElement.setAttribute('data-reduce-motion', 'true');
           }
@@ -1558,14 +1646,14 @@ body.page-ready {
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "@id": "https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing#software",
-        "name": "ParaFlow Reader",
+        "@id": "https://tensorreader.app/#software",
+        "name": "Tensor Reader",
+        "url": "https://tensorreader.app/",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Mozilla Firefox, Any Modern Browser",
         "description": "Secure sliding-window speed reading engine preserving parafoveal preview context and optical recognition point alignment.",
         "sameAs": [
-          "https://www.wikidata.org/wiki/Q11261",
-          "https://www.wikidata.org/wiki/Q188451"
+          "https://github.com/Tensor-Speed-Reader/TensorReader-Landing"
         ],
         "featureList": [
           "Reading context preservation with gamified memory enhancement",
@@ -1577,11 +1665,11 @@ body.page-ready {
       },
       {
         "@type": "WebSite",
-        "@id": "https://paraflow.app/#website",
-        "name": "ParaFlow Engine",
-        "url": "https://paraflow.app/",
+        "@id": "https://tensorreader.app/#website",
+        "name": "TensorReader Engine",
+        "url": "https://tensorreader.app/",
         "about": {
-          "@id": "https://www.wikidata.org/wiki/Q11261"
+          "@id": "https://www.wikidata.org/wiki/Q746106"
         }
       }
     ]
@@ -1594,17 +1682,16 @@ body.page-ready {
 
     <header class="site-header">
         <div class="container header-inner">
-            <a href="#top" class="brand-anchor" data-i18n-aria="brandAriaLabel" aria-label="ParaFlow Reader Home">
+            <a href="#top" class="brand-anchor" data-i18n-aria="brandAriaLabel" aria-label="Tensor Reader Home">
                 <span class="brand-icon-skeleton" aria-hidden="true"><span class="brand-skeleton-disc"></span><svg class="brand-skeleton-reticle" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2" stroke-dasharray="6 2" opacity="0.4"/><circle cx="16" cy="16" r="5" fill="currentColor" opacity="0.4"/><line x1="2" y1="16" x2="30" y2="16" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.25"/><line x1="16" y1="2" x2="16" y2="30" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.25"/></svg><img data-hd-asset="favicon.svg" class="brand-icon-hd" alt="" width="28" height="28" decoding="async" /></span>
-                <span data-i18n="extensionName">ParaFlow Reader</span>
+                <span data-i18n="extensionName">Tensor Reader</span>
                 <span class="ext-tagline" data-i18n="tagline">Cognitive/Comprehension Reading Engine</span>
             </a>
 
             <nav class="desktop-nav" aria-label="Primary Navigation">
                 <ul class="primary-nav-list">
-                    <li><a href="#mission" class="nav-link" data-i18n="navMindset">Mindset</a></li>
-                    <li><a href="#cognitive-science" class="nav-link" data-i18n="navCognitiveScience">Research</a></li>
                     <li><a href="#demo" class="nav-link" data-i18n="navDemo">Demo</a></li>
+                    <li><a href="#cognitive-science" class="nav-link" data-i18n="navCognitiveScience">Research</a></li>
                     <li><a href="#practice" class="nav-link" data-i18n="navPractice">Mastery</a></li>
                     <li><a href="#ergonomics" class="nav-link" data-i18n="navErgonomics">Ergonomics</a></li>
                     <li><a href="#download" class="nav-link" data-i18n="navDownload">Download</a></li>
@@ -1621,12 +1708,18 @@ body.page-ready {
                     </svg>
                     <span data-i18n="navDownload">Download</span>
                 </a>
+                <a href="https://tensorreader.app/store" target="_blank" rel="noopener noreferrer" class="btn-header-store"
+                    data-i18n-aria="headerStoreAria"
+                    aria-label="Open Tensor Reader Store"
+                    title="Tensor Reader Store">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:middle;" aria-hidden="true"><path d="M6 7h12l1.2 13H4.8L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+                </a>
                 <button type="button" class="btn-theme-toggle" id="theme-toggle"
                     data-i18n-aria="themeToggleAria"
                     aria-label="Toggle Light and Dark visual theme">
                     <svg id="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:middle;" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                 </button>
-                <a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing" class="btn-github" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing" class="btn-github" target="_blank" rel="noopener noreferrer">
                     <span class="btn-github-text" data-i18n="sourceLink">Source</span>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;vertical-align:middle;" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
                 </a>
@@ -1650,7 +1743,7 @@ body.page-ready {
         <div class="mobile-drawer-header">
             <div class="mobile-drawer-brand">
                 <span class="brand-icon-skeleton" aria-hidden="true"><span class="brand-skeleton-disc"></span><svg class="brand-skeleton-reticle" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2" stroke-dasharray="6 2" opacity="0.4"/><circle cx="16" cy="16" r="5" fill="currentColor" opacity="0.4"/><line x1="2" y1="16" x2="30" y2="16" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.25"/><line x1="16" y1="2" x2="16" y2="30" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.25"/></svg><img data-hd-asset="favicon.svg" class="brand-icon-hd" alt="" width="28" height="28" decoding="async" /></span>
-                <span class="mobile-drawer-brand-title" data-i18n="extensionName">ParaFlow Reader</span>
+                <span class="mobile-drawer-brand-title" data-i18n="extensionName">Tensor Reader</span>
             </div>
             <button type="button" class="btn-drawer-close" id="nav-drawer-close"
                 aria-label="Close navigation menu"
@@ -1665,9 +1758,8 @@ body.page-ready {
 
         <nav class="mobile-nav" aria-label="Mobile Navigation Links">
             <ul class="mobile-nav-list">
-                <li><a href="#mission" class="mobile-nav-link" data-i18n="navMindset">Mindset</a></li>
-                <li><a href="#cognitive-science" class="mobile-nav-link" data-i18n="navCognitiveScience">Research</a></li>
                 <li><a href="#demo" class="mobile-nav-link" data-i18n="navDemo">Demo</a></li>
+                <li><a href="#cognitive-science" class="mobile-nav-link" data-i18n="navCognitiveScience">Research</a></li>
                 <li><a href="#practice" class="mobile-nav-link" data-i18n="navPractice">Mastery</a></li>
                 <li><a href="#ergonomics" class="mobile-nav-link" data-i18n="navErgonomics">Ergonomics</a></li>
                 <li><a href="#download" class="mobile-nav-link" data-i18n="navDownload">Download</a></li>
@@ -1710,14 +1802,17 @@ body.page-ready {
             </div>
 
             <div class="drawer-footer-actions">
-                <a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing" class="btn-drawer-github" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+                <a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing" class="btn-drawer-github" target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;vertical-align:middle;" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
                     <span>GitHub</span>
                 </a>
-                <a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/discussions" class="btn-drawer-icon-action btn-drawer-feature" target="_blank" rel="noopener noreferrer" aria-label="Feature Idea" title="Feature Idea">
+                <a href="https://tensorreader.app/store" target="_blank" rel="noopener noreferrer" class="btn-drawer-icon-action btn-drawer-store" data-i18n-aria="headerStoreAria" aria-label="Open Tensor Reader Store" title="Tensor Reader Store">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;vertical-align:middle;" aria-hidden="true"><path d="M6 7h12l1.2 13H4.8L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+                </a>
+                <a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing/discussions" class="btn-drawer-icon-action btn-drawer-feature" target="_blank" rel="noopener noreferrer" aria-label="Feature Idea" title="Feature Idea">
                     <svg width="22" height="22" viewBox="0 0 17.04 24" fill="currentColor" style="flex-shrink:0;vertical-align:middle;" aria-hidden="true"><path d="M6.758 10.68c-2.634-.0356-5.167 1.741-6.026 4.232-.8518 2.314-.2217 5.081 1.564 6.785 1.981 1.98 5.302 2.37 7.699.9314 1.948-1.11 3.163-3.304 3.177-5.534.1157-2.391-1.276-4.823-3.494-5.786-.9142-.4122-1.917-.6231-2.919-.6281zm2.819 3.475c.7931-.0437 1.348.9658.8721 1.607-.4144.692-1.562.5797-1.84-.1753-.2925-.6597.2475-1.455.9677-1.432zm-5.623 0c.7931-.0437 1.348.9658.8721 1.607-.4144.692-1.562.5797-1.84-.1753-.2925-.6597.2475-1.455.9677-1.432zm7.055 3.804c-.2457 2.057-2.172 3.732-4.244 3.684-2.106.0502-4.081-1.693-4.247-3.799.0423-.497.5867-.4845.9603-.4666 2.374.0071 4.749-.0143 7.122.0107.257.0467.4527.3104.4079.571z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width=".9743" d="M6.722.9935v.4871m3.444.9402-.3459.3459m-6.542-.3459.3459.3459m5.534 3.098c.0836-1.854-2.258-3.12-3.763-2.035-1.327.7976-1.409 2.698-.4054 3.775.3264.4987.2687 1.104.2719 1.67.0037.5005.5274.5038.8878.4871.5475-.0058 1.096.0119 1.643-.0094.3655-.0595.4182-.4516.3921-.7532-.0257-.6234.0784-1.276.5331-1.746a2.404 2.404 0 0 0 .4412-1.389z"/><path d="M16.68 11.94h-1.915v1.915h-1.618V11.94h-1.915v-1.636h1.915V8.407h1.618v1.897h1.915z"/></svg>
                 </a>
-                <a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/issues" class="btn-drawer-icon-action btn-drawer-issue" target="_blank" rel="noopener noreferrer" aria-label="Report Issue" title="Report Issue">
+                <a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing/issues" class="btn-drawer-icon-action btn-drawer-issue" target="_blank" rel="noopener noreferrer" aria-label="Report Issue" title="Report Issue">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M11.99 2.633c-7.546-.2818-12.35 7.422-8.564 13.97.2868 1.109-.5666 2.397-.9659 3.477.8086 1.914 3.016-.3417 4.25-.1288 1.545.9015 3.348 1.417 5.151 1.417 14.37.7232 12.29-19.53.1288-18.74z"/><path fill="#fff" d="M13.37 5.907c.1291 1.536.3103 6.211-.3981 7.901s-1.128 1.642-1.784-.0188-.7349-6.52-.464-7.882 2.517-1.536 2.646 0zm-1.369 12.95c-1.75.1135-2.075-2.03-.947-2.533.6591-.2354 1.474-.2465 2.089.1046 1.006 1.082.3021 2.449-1.142 2.428z"/></svg>
                 </a>
             </div>
@@ -1728,7 +1823,7 @@ body.page-ready {
         <section class="hero-section" id="top">
             <!-- Panoramic Background Shards (Full Section Height Fit, Left Margin/Offset Bleed) -->
             <div class="carousel-shards-backdrop" id="carousel-shards-backdrop" aria-hidden="true">
-                <svg class="carousel-shards-svg carousel-shards-skeleton" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <svg class="carousel-shards-svg carousel-shards-skeleton" viewBox="0 0 800 200" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
       <defs>
         <style>
           :root {
@@ -1769,7 +1864,7 @@ body.page-ready {
         <path class="shard-path shard-path-4" d="M90,200 L220,140 L340,185 L480,120 L600,175 L730,125 L800,155 L800,200 Z M310,200 L430,145 L550,190 L670,135 L800,175 Z" />
       </g>
     </svg>
-    <img data-hd-asset="static/svg/long-aspect-background-shards.svg" class="carousel-shards-hd" alt="" decoding="async" />
+    <img data-hd-asset="static/svg/long-aspect-spear-shards.svg" class="carousel-shards-hd" alt="" decoding="async" />
             </div>
 
             <div class="container hero-grid">
@@ -1778,7 +1873,7 @@ body.page-ready {
                         <span data-i18n="heroTitleMain">Read at the speed of thought with </span><span class="hero-title-accent" data-i18n="heroTitleAccent">natural visual flow</span>.
                     </h1>
                     <p class="hero-thesis" data-i18n="heroThesis">
-                        ParaFlow Reader elevates your reading experience.  Letter-cueing and the ORP | Optical Recognition Point, is only half the speed-reading experience.  Check that out! (👉ﾟヮﾟ)👉 500+ WPM with deep, uncompromised comprehension is not far out of reach.
+                        Tensor Reader elevates your reading experience.  Letter-cueing and the ORP | Optical Recognition Point, is only half the speed-reading experience.  Check that out! (👉ﾟヮﾟ)👉 500+ WPM with deep, uncompromised comprehension is not far out of reach.
                     </p>
                     <div class="hero-cta-group">
                         <a href="#demo" class="btn-primary">
@@ -1836,7 +1931,7 @@ body.page-ready {
 
                 <!-- Above-the-Fold Panoramic Speed Carousel with Background Shards (Law 1.1, Law 2.3) -->
                 <div class="hero-deck-column">
-                    <div class="hero-carousel-container" id="hero-carousel" aria-roledescription="carousel" aria-label="ParaFlow Architectural Capabilities">
+                    <div class="hero-carousel-container" id="hero-carousel" aria-roledescription="carousel" aria-label="Tensor Reader Architectural Capabilities">
                         <!-- Framed Viewport -->
                         <div class="carousel-viewport" id="carousel-viewport">
                             <div class="carousel-track" id="carousel-track">
@@ -1931,7 +2026,7 @@ body.page-ready {
                                             </svg>
                                         </div>
                                         <p class="stacked-card-caption" data-i18n="cardCadenceCaption">
-                                            The time your eye takes is not the same for every word or symbol.  Paraflow scales the time-spent dynamically across commas (1.35x), periods (1.8x), and paragraphs (2.2x), allowing comprehension to take hold.
+                                            The time your eye takes is not the same for every word or symbol.  Tensor Reader scales the time-spent dynamically across commas (1.35x), periods (1.8x), and paragraphs (2.2x), allowing comprehension to take hold.
                                         </p>
                                     </article>
                                 </div>
@@ -2029,7 +2124,7 @@ body.page-ready {
             </div>
         </section>
 
-        <section class="section-wrapper section-mission" id="mission">
+        <section class="section-wrapper section-demo" id="demo">
             <!-- Atmospheric Vector Parallax Background: Bedrock Architecture & Multi-Strata Atmospheric Dust -->
             <div class="section-parallax-bg" aria-hidden="true">
                 <div class="parallax-layer layer-land" id="parallax-layer-land">
@@ -2046,308 +2141,7 @@ body.page-ready {
                 </div>
             </div>
 
-            <div class="container mission-container">
-                <header class="section-header">
-                    <span class="section-kicker" data-i18n="mindsetKicker">Core Architecture</span>
-                    <h2 class="section-title" data-i18n="mindsetTitle">The ParaFlow Mindset</h2>
-                    <p class="section-subtitle" data-i18n="mindsetSubtitle">
-                        Engineered around ocular physiology and flow-state reading comprehension.
-                    </p>
-                </header>
-
-                <div class="mindset-grid">
-                    <article class="pillar-card featured">
-                        <span class="pillar-number" data-i18n="pillar1Number">01 / CONTEXT</span>
-                        <h3 class="pillar-heading" data-i18n="pillar1Heading">Parafoveal Preservation</h3>
-                        <p class="pillar-description" data-i18n="pillar1Desc">
-                            Single-word flashers delete the mental-model and the ability to follow syntax of the sentences.  ParaFlow Reader projects a dimmed Ghost Line above the active word and a Lookahead Horizon below it, preserving syntactic structure in working memory across every fixation.  Giving your eyes the opportunity to escape the confined space by which older readers did not allow.
-                        </p>
-                    </article>
-
-                    <article class="pillar-card">
-                        <span class="pillar-number" data-i18n="pillar2Number">02 / CADENCE</span>
-                        <h3 class="pillar-heading" data-i18n="pillar2Heading">Scaling Dynamics</h3>
-                        <p class="pillar-description" data-i18n="pillar2Desc">
-                            Mechanical speed readers tick at flat millisecond intervals. Human comprehension does not. ParaFlow scales multiple-factors with display duration dynamically matching cognitive processing pauses.  But it's not a locked box, take a peek, adjust settings to your liking.
-                        </p>
-                    </article>
-
-                    <article class="pillar-card">
-                        <span class="pillar-number" data-i18n="pillar3Number">03 / GEOMETRY</span>
-                        <h3 class="pillar-heading" data-i18n="pillar3Heading">Mutli-Word | ORP | Colors</h3>
-                        <p class="pillar-description" data-i18n="pillar3Desc">
-                            What's your style? We don't want to decide for. Is it the ORP? The Optical Recognition Point sits between 30% and 40% of word length. Or is it gentle-themes or getting into a flow-state that get's your mind going. ParaFlow Reader positions characters but you decide everything else.
-                        </p>
-                    </article>
-
-                    <article class="pillar-card">
-                        <span class="pillar-number" data-i18n="pillar4Number">04 / SOVEREIGNTY</span>
-                        <h3 class="pillar-heading" data-i18n="pillar4Heading">Local-First Isolation</h3>
-                        <p class="pillar-description" data-i18n="pillar4Desc">
-                            The extension runs on your device and stores any used required data strictly in browser memory so it forgets it when you leave the page.  Content is parsed from the larger text-body on the page and is processed through a sandbox (completely seperated from current page).
-                        </p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section-wrapper" id="cognitive-science">
-            <!-- Atmospheric Vector Parallax Background: Ocular Station & Saccadic Grid Lines -->
-            <div class="section-parallax-bg stetchy-fit" aria-hidden="true">
-                <div class="parallax-layer layer-grid layer-grid-station stetchy-fit" id="parallax-layer-grid-station">
-                    <img src="static/svg/grid-lines-station-background.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
-                </div>
-                <div class="parallax-layer layer-grid layer-grid-window stetchy-fit" id="parallax-layer-grid-window">
-                    <img src="static/svg/grid-lines-window.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
-                </div>
-                <div class="parallax-layer layer-grid layer-grid-far stetchy-fit" id="parallax-layer-grid-far">
-                    <img src="static/svg/grid-lines-far-grid.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
-                </div>
-                <div class="parallax-layer layer-grid layer-grid-near stetchy-fit" id="parallax-layer-grid-near">
-                    <img src="static/svg/grid-lines-near-grid.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
-                </div>
-                <div class="parallax-layer layer-grid layer-grid-dust stetchy-fit" id="parallax-layer-grid-dust">
-                    <img src="static/svg/grid-lines-periphery-dust.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
-                </div>
-            </div>
-
-            <div class="container">
-                <header class="section-header cognitive-section-header">
-                    <div class="header-text-stack kicker-stack">
-                        <span class="section-kicker kicker-sci" data-i18n="scienceKickerSci">Comparative Analysis | Cognitive Science</span>
-                        <span class="section-kicker kicker-eli10" data-i18n="scienceKickerEli10">Comparative Analysis | ELI10 Plain English</span>
-                    </div>
-                    <div class="header-text-stack title-stack">
-                        <h2 class="section-title title-sci" data-i18n="scienceTitleSci">The Biomechanics of Reading: Why Flashing Words Fails</h2>
-                        <h2 class="section-title title-eli10" data-i18n="scienceTitleEli10">Reading Fast Without Melting Your Brain</h2>
-                    </div>
-                    <div class="header-text-stack subtitle-stack">
-                        <div class="section-subtitle subtitle-sci">
-                            <span data-i18n="scienceSubtitleSci">Laboratory eye-tracking shows that single-word RSVP impairs comprehension by blocking parafoveal preview. The table below contrasts physiological demands across reading modes.</span>
-                            <button type="button" class="subtitle-jargon-cta" id="btn-jargon-buster"
-                                aria-label="Switch table perspective to ELI10 Plain English translation">
-                                <span class="jargon-cta-icon" aria-hidden="true">⚡</span>
-                                <span class="jargon-cta-text" data-i18n="scienceJargonCta">Too nerdy? Read in Plain English</span>
-                            </button>
-                        </div>
-                        <p class="section-subtitle subtitle-eli10" data-i18n="scienceSubtitleEli10">
-                            Ever tried drinking from a firehose while blinking in Morse code? Here is what actually happens inside your skull when speed-reading apps flash one word at a time.
-                        </p>
-                    </div>
-                </header>
-
-                <!-- Comparison Perspective Slider Control (Law 1.1 Native Controls) -->
-                <div class="cognitive-slider-bar" role="region" aria-label="Perspective slider controls">
-                    <button type="button" class="slider-side-btn is-active" id="btn-mode-sci"
-                        data-i18n="scienceSliderLabelSci"
-                        data-i18n-aria="scienceSliderSciBtnAria"
-                        aria-pressed="true"
-                        aria-label="Switch table perspective to Scientific Lab Spec">
-                        🔬 Scientific (Lab Spec)
-                    </button>
-                    
-                    <div class="cognitive-slider-track-wrap">
-                        <label for="cognitive-perspective-slider" class="sr-only" style="display: none;" data-i18n="scienceSliderAria">
-                            Table perspective slider: 0% Scientific to 100% ELI10 Plain English
-                        </label>
-                        <input type="range" id="cognitive-perspective-slider" class="cognitive-perspective-slider"
-                            min="0" max="100" value="0" step="1"
-                            data-i18n-aria="scienceSliderAria"
-                            aria-label="Table perspective slider: 0% Scientific to 100% ELI10 Plain English"
-                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
-                            aria-valuetext="Cognitive Science Mode" />
-                        <div class="slider-custom-handle" id="slider-handle-glyph" aria-hidden="true">
-                            <span class="handle-glyph">⤄</span>
-                        </div>
-                    </div>
-
-                    <div class="slider-side-btn-wrap">
-                        <button type="button" class="slider-side-btn" id="btn-mode-eli10"
-                            data-i18n="scienceSliderLabelEli10"
-                            data-i18n-aria="scienceSliderEli10BtnAria"
-                            aria-pressed="false"
-                            aria-label="Switch table perspective to ELI10 Plain English translation">
-                            💡 ELI10 (Plain English)
-                        </button>
-                        <button type="button" class="eli10-bubble-callout" id="eli10-speech-bubble"
-                            aria-label="Try ELI10 Plain English mode">
-                            <span class="bubble-text" data-i18n="scienceBubbleCallout">Try Me! 💡</span>
-                            <span class="bubble-tail" aria-hidden="true"></span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="comparison-container" id="cognitive-comparison-container" data-table-mode="sci">
-                    <div class="comparison-table-wrapper">
-                        <table class="comparison-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="thCognitiveDimension">Cognitive Dimension</span>
-                                            <span class="cell-text-eli10" data-i18n="thCognitiveDimensionEli10">The Brain Problem</span>
-                                        </div>
-                                    </th>
-                                    <th scope="col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="thStandardReading">Standard Page Reading</span>
-                                            <span class="cell-text-eli10" data-i18n="thStandardReadingEli10">Old-School Pages</span>
-                                        </div>
-                                    </th>
-                                    <th scope="col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="thTraditionalRsvp">Traditional RSVP (Spritz / Flashing)</span>
-                                            <span class="cell-text-eli10" data-i18n="thTraditionalRsvpEli10">Word-Flashing (Spritz Apps)</span>
-                                        </div>
-                                    </th>
-                                    <th scope="col" class="highlight-col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="thParaflow">ParaFlow Sliding Window</span>
-                                            <span class="cell-text-eli10" data-i18n="thParaflowEli10">ParaFlow Sliding Window</span>
-                                        </div>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <th scope="row">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowParafovealHeader">Parafoveal Preview</span>
-                                            <span class="cell-text-eli10" data-i18n="rowParafovealHeaderEli10">Cheating with Peripheral Vision</span>
-                                        </div>
-                                    </th>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowParafovealStandard">15-character perceptual span; high visual clutter.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowParafovealStandardEli10">You see 15 letters ahead, but your eyes wander off into margins, notifications, and ads.</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowParafovealRsvp">0 characters; peripheral field masked entirely.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowParafovealRsvpEli10">Total tunnel vision. You are reading through a cocktail straw with zero peripheral clues.</span>
-                                        </div>
-                                    </td>
-                                    <td class="highlight-col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowParafovealParaflow">6–10 character lookahead horizon plus dimmed preceding line.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowParafovealParaflowEli10">Glances ahead just enough so your brain anticipates forthcoming phrasing naturally.</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSaccadicHeader">Saccadic Fatigue</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSaccadicHeaderEli10">Eye Muscle Workout (Ping-Pong)</span>
-                                        </div>
-                                    </th>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSaccadicStandard">3 to 4 horizontal jumps per second with line-return strain.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSaccadicStandardEli10">Jumping 4 times every second until your optic nerves beg for a nap.</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSaccadicRsvp">Stationary eyes, but high cognitive load from missing preview.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSaccadicRsvpEli10">Eyeballs freeze dead-center, but mental gears grind trying to guess what arrives next.</span>
-                                        </div>
-                                    </td>
-                                    <td class="highlight-col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSaccadicParaflow">Stationary foveal anchor with smooth linear text progression.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSaccadicParaflowEli10">Eyes relax in one sweet spot while words glide naturally into your focal center.</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowRegressiveHeader">Regressive Backtracking</span>
-                                            <span class="cell-text-eli10" data-i18n="rowRegressiveHeaderEli10">Double-Takes & 'Wait, What?' Moments</span>
-                                        </div>
-                                    </th>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowRegressiveStandard">15% to 25% of reading time lost to backwards scanning.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowRegressiveStandardEli10">You lose 25% of reading time backtracking because you spaced out for half a second.</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowRegressiveRsvp">Impossible. Missing a single word breaks sentence comprehension.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowRegressiveRsvpEli10">Blink once and that key sentence disappears forever into the digital abyss.</span>
-                                        </div>
-                                    </td>
-                                    <td class="highlight-col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowRegressiveParaflow">Instant backwards recovery via visible Ghost Line context.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowRegressiveParaflowEli10">The dimmed Ghost Line stays right above you, acting as an instant cognitive rearview mirror.</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSyntacticHeader">Syntactic Rhythm</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSyntacticHeaderEli10">Punctuation Breathing Room</span>
-                                        </div>
-                                    </th>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSyntacticStandard">Irregular pauses determined by reader habit or page distractions (Ads | movement).</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSyntacticStandardEli10">Chaotic pauses dictated by tired eyes, distractions, and layout noise.</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSyntacticRsvp">Flat millisecond pacing ignoring clause complexity.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSyntacticRsvpEli10">Machine-gun bursts. It blasts through a period at the exact same speed as the word 'a'.</span>
-                                        </div>
-                                    </td>
-                                    <td class="highlight-col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSyntacticParaflow">Dynamic duration multipliers weighted by punctuation type.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSyntacticParaflowEli10">Breathes at commas and pauses at periods like an articulate human storyteller.</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th scope="row">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSubvocalizationHeader">Subvocalization</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSubvocalizationHeaderEli10">The Voice Inside Your Head</span>
-                                        </div>
-                                    </th>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSubvocalizationStandard">Constrained by the acoustic phonological loop at 200–250 WPM.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSubvocalizationStandardEli10">Your inner narrator mumbles every single syllable, hitting a hard speed ceiling at 250 WPM.</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSubvocalizationRsvp">Severed abruptly, degrading working memory recall.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSubvocalizationRsvpEli10">Mutes your inner voice so violently you recognize letters but forget the plot.</span>
-                                        </div>
-                                    </td>
-                                    <td class="highlight-col">
-                                        <div class="table-cell-content">
-                                            <span class="cell-text-sci" data-i18n="rowSubvocalizationParaflow">Decoupled progressively as visual chunking expands to 500+ WPM.</span>
-                                            <span class="cell-text-eli10" data-i18n="rowSubvocalizationParaflowEli10">Gently expands your recognition into multi-word visual chunks so speed unlocks naturally.</span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section-wrapper" id="demo">
-            <div class="container">
+            <div class="container demo-container">
                 <header class="section-header">
                     <span class="section-kicker" data-i18n="demoKicker">Interactive Demo</span>
                     <h2 class="section-title" data-i18n="demoTitle">Experience the Sliding Window</h2>
@@ -2515,6 +2309,321 @@ body.page-ready {
                                 </a>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-wrapper" id="cognitive-science">
+            <!-- Atmospheric Vector Parallax Background: Ocular Station & Saccadic Grid Lines -->
+            <div class="section-parallax-bg stetchy-fit" aria-hidden="true">
+                <div class="parallax-layer layer-grid layer-grid-station stetchy-fit" id="parallax-layer-grid-station">
+                    <img src="static/svg/grid-lines-station-background.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
+                </div>
+                <div class="parallax-layer layer-grid layer-grid-window stetchy-fit" id="parallax-layer-grid-window">
+                    <img src="static/svg/grid-lines-window.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
+                </div>
+                <div class="parallax-layer layer-grid layer-grid-far stetchy-fit" id="parallax-layer-grid-far">
+                    <img src="static/svg/grid-lines-far-grid.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
+                </div>
+                <div class="parallax-layer layer-grid layer-grid-near stetchy-fit" id="parallax-layer-grid-near">
+                    <img src="static/svg/grid-lines-near-grid.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
+                </div>
+                <div class="parallax-layer layer-grid layer-grid-dust stetchy-fit" id="parallax-layer-grid-dust">
+                    <img src="static/svg/grid-lines-periphery-dust.svg" class="parallax-svg stetchy-fit" alt="" loading="lazy" />
+                </div>
+            </div>
+
+            <div class="container">
+                <header class="section-header cognitive-section-header">
+                    <div class="header-text-stack kicker-stack">
+                        <span class="section-kicker kicker-sci" data-i18n="scienceKickerSci">Comparative Analysis | Cognitive Science</span>
+                        <span class="section-kicker kicker-eli10" data-i18n="scienceKickerEli10">Comparative Analysis | ELI10 Plain English</span>
+                    </div>
+                    <div class="header-text-stack title-stack">
+                        <h2 class="section-title title-sci" data-i18n="scienceTitleSci">The Biomechanics of Reading: Why Flashing Words Fails</h2>
+                        <h2 class="section-title title-eli10" data-i18n="scienceTitleEli10">Reading Fast Without Melting Your Brain</h2>
+                    </div>
+                    <div class="header-text-stack subtitle-stack">
+                        <div class="section-subtitle subtitle-sci">
+                            <span data-i18n="scienceSubtitleSci">Laboratory eye-tracking shows that single-word RSVP impairs comprehension by blocking parafoveal preview. The table below contrasts physiological demands across reading modes.</span>
+                            <button type="button" class="subtitle-jargon-cta" id="btn-jargon-buster"
+                                aria-label="Switch table perspective to ELI10 Plain English translation">
+                                <span class="jargon-cta-icon" aria-hidden="true">⚡</span>
+                                <span class="jargon-cta-text" data-i18n="scienceJargonCta">Too nerdy? Read in Plain English</span>
+                            </button>
+                        </div>
+                        <p class="section-subtitle subtitle-eli10" data-i18n="scienceSubtitleEli10">
+                            Ever tried drinking from a firehose while blinking in Morse code? Here is what actually happens inside your skull when speed-reading apps flash one word at a time.
+                        </p>
+                    </div>
+                </header>
+
+                <!-- Comparison Perspective Slider Control (Law 1.1 Native Controls) -->
+                <div class="cognitive-slider-bar" role="region" aria-label="Perspective slider controls">
+                    <button type="button" class="slider-side-btn is-active" id="btn-mode-sci"
+                        data-i18n="scienceSliderLabelSci"
+                        data-i18n-aria="scienceSliderSciBtnAria"
+                        aria-pressed="true"
+                        aria-label="Switch table perspective to Scientific Lab Spec">
+                        🔬 Scientific (Lab Spec)
+                    </button>
+                    
+                    <div class="cognitive-slider-track-wrap">
+                        <label for="cognitive-perspective-slider" class="sr-only" style="display: none;" data-i18n="scienceSliderAria">
+                            Table perspective slider: 0% Scientific to 100% ELI10 Plain English
+                        </label>
+                        <input type="range" id="cognitive-perspective-slider" class="cognitive-perspective-slider"
+                            min="0" max="100" value="0" step="1"
+                            data-i18n-aria="scienceSliderAria"
+                            aria-label="Table perspective slider: 0% Scientific to 100% ELI10 Plain English"
+                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                            aria-valuetext="Cognitive Science Mode" />
+                        <div class="slider-custom-handle" id="slider-handle-glyph" aria-hidden="true">
+                            <span class="handle-glyph">⤄</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-side-btn-wrap">
+                        <button type="button" class="slider-side-btn" id="btn-mode-eli10"
+                            data-i18n="scienceSliderLabelEli10"
+                            data-i18n-aria="scienceSliderEli10BtnAria"
+                            aria-pressed="false"
+                            aria-label="Switch table perspective to ELI10 Plain English translation">
+                            💡 ELI10 (Plain English)
+                        </button>
+                        <button type="button" class="eli10-bubble-callout" id="eli10-speech-bubble"
+                            aria-label="Try ELI10 Plain English mode">
+                            <span class="bubble-text" data-i18n="scienceBubbleCallout">Try Me! 💡</span>
+                            <span class="bubble-tail" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="comparison-container" id="cognitive-comparison-container" data-table-mode="sci">
+                    <div class="comparison-table-wrapper">
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="thCognitiveDimension">Cognitive Dimension</span>
+                                            <span class="cell-text-eli10" data-i18n="thCognitiveDimensionEli10">The Brain Problem</span>
+                                        </div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="thStandardReading">Standard Page Reading</span>
+                                            <span class="cell-text-eli10" data-i18n="thStandardReadingEli10">Old-School Pages</span>
+                                        </div>
+                                    </th>
+                                    <th scope="col">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="thTraditionalRsvp">Traditional RSVP (Spritz / Flashing)</span>
+                                            <span class="cell-text-eli10" data-i18n="thTraditionalRsvpEli10">Word-Flashing (Spritz Apps)</span>
+                                        </div>
+                                    </th>
+                                    <th scope="col" class="highlight-col">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="th">Tensor Reader Sliding Window</span>
+                                            <span class="cell-text-eli10" data-i18n="thEli10">Tensor Reader Sliding Window</span>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowParafovealHeader">Parafoveal Preview</span>
+                                            <span class="cell-text-eli10" data-i18n="rowParafovealHeaderEli10">Cheating with Peripheral Vision</span>
+                                        </div>
+                                    </th>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thStandardReading">Standard Page Reading</span>
+                                            <span class="mobile-label-eli10" data-i18n="thStandardReadingEli10">Old-School Pages</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowParafovealStandard">15-character perceptual span; high visual clutter.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowParafovealStandardEli10">You see 15 letters ahead, but your eyes wander off into margins, notifications, and ads.</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thTraditionalRsvp">Traditional RSVP (Spritz / Flashing)</span>
+                                            <span class="mobile-label-eli10" data-i18n="thTraditionalRsvpEli10">Word-Flashing (Spritz Apps)</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowParafovealRsvp">0 characters; peripheral field masked entirely.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowParafovealRsvpEli10">Total tunnel vision. You are reading through a cocktail straw with zero peripheral clues.</span>
+                                        </div>
+                                    </td>
+                                    <td class="highlight-col">
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="th">Tensor Reader Sliding Window</span>
+                                            <span class="mobile-label-eli10" data-i18n="thEli10">Tensor Reader Sliding Window</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowParafoveal">6–10 character lookahead horizon plus dimmed preceding line.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowParafovealEli10">Glances ahead just enough so your brain anticipates forthcoming phrasing naturally.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSaccadicHeader">Saccadic Fatigue</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSaccadicHeaderEli10">Eye Muscle Workout (Ping-Pong)</span>
+                                        </div>
+                                    </th>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thStandardReading">Standard Page Reading</span>
+                                            <span class="mobile-label-eli10" data-i18n="thStandardReadingEli10">Old-School Pages</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSaccadicStandard">3 to 4 horizontal jumps per second with line-return strain.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSaccadicStandardEli10">Jumping 4 times every second until your optic nerves beg for a nap.</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thTraditionalRsvp">Traditional RSVP (Spritz / Flashing)</span>
+                                            <span class="mobile-label-eli10" data-i18n="thTraditionalRsvpEli10">Word-Flashing (Spritz Apps)</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSaccadicRsvp">Stationary eyes, but high cognitive load from missing preview.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSaccadicRsvpEli10">Eyeballs freeze dead-center, but mental gears grind trying to guess what arrives next.</span>
+                                        </div>
+                                    </td>
+                                    <td class="highlight-col">
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="th">Tensor Reader Sliding Window</span>
+                                            <span class="mobile-label-eli10" data-i18n="thEli10">Tensor Reader Sliding Window</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSaccadic">Stationary foveal anchor with smooth linear text progression.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSaccadicEli10">Eyes relax in one sweet spot while words glide naturally into your focal center.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowRegressiveHeader">Regressive Backtracking</span>
+                                            <span class="cell-text-eli10" data-i18n="rowRegressiveHeaderEli10">Double-Takes & 'Wait, What?' Moments</span>
+                                        </div>
+                                    </th>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thStandardReading">Standard Page Reading</span>
+                                            <span class="mobile-label-eli10" data-i18n="thStandardReadingEli10">Old-School Pages</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowRegressiveStandard">15% to 25% of reading time lost to backwards scanning.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowRegressiveStandardEli10">You lose 25% of reading time backtracking because you spaced out for half a second.</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thTraditionalRsvp">Traditional RSVP (Spritz / Flashing)</span>
+                                            <span class="mobile-label-eli10" data-i18n="thTraditionalRsvpEli10">Word-Flashing (Spritz Apps)</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowRegressiveRsvp">Impossible. Missing a single word breaks sentence comprehension.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowRegressiveRsvpEli10">Blink once and that key sentence disappears forever into the digital abyss.</span>
+                                        </div>
+                                    </td>
+                                    <td class="highlight-col">
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="th">Tensor Reader Sliding Window</span>
+                                            <span class="mobile-label-eli10" data-i18n="thEli10">Tensor Reader Sliding Window</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowRegressive">Instant backwards recovery via visible Ghost Line context.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowRegressiveEli10">The dimmed Ghost Line stays right above you, acting as an instant cognitive rearview mirror.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSyntacticHeader">Syntactic Rhythm</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSyntacticHeaderEli10">Punctuation Breathing Room</span>
+                                        </div>
+                                    </th>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thStandardReading">Standard Page Reading</span>
+                                            <span class="mobile-label-eli10" data-i18n="thStandardReadingEli10">Old-School Pages</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSyntacticStandard">Irregular pauses determined by reader habit or page distractions (Ads | movement).</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSyntacticStandardEli10">Chaotic pauses dictated by tired eyes, distractions, and layout noise.</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thTraditionalRsvp">Traditional RSVP (Spritz / Flashing)</span>
+                                            <span class="mobile-label-eli10" data-i18n="thTraditionalRsvpEli10">Word-Flashing (Spritz Apps)</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSyntacticRsvp">Flat millisecond pacing ignoring clause complexity.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSyntacticRsvpEli10">Machine-gun bursts. It blasts through a period at the exact same speed as the word 'a'.</span>
+                                        </div>
+                                    </td>
+                                    <td class="highlight-col">
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="th">Tensor Reader Sliding Window</span>
+                                            <span class="mobile-label-eli10" data-i18n="thEli10">Tensor Reader Sliding Window</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSyntactic">Dynamic duration multipliers weighted by punctuation type.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSyntacticEli10">Breathes at commas and pauses at periods like an articulate human storyteller.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSubvocalizationHeader">Subvocalization</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSubvocalizationHeaderEli10">The Voice Inside Your Head</span>
+                                        </div>
+                                    </th>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thStandardReading">Standard Page Reading</span>
+                                            <span class="mobile-label-eli10" data-i18n="thStandardReadingEli10">Old-School Pages</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSubvocalizationStandard">Constrained by the acoustic phonological loop at 200–250 WPM.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSubvocalizationStandardEli10">Your inner narrator mumbles every single syllable, hitting a hard speed ceiling at 250 WPM.</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="thTraditionalRsvp">Traditional RSVP (Spritz / Flashing)</span>
+                                            <span class="mobile-label-eli10" data-i18n="thTraditionalRsvpEli10">Word-Flashing (Spritz Apps)</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSubvocalizationRsvp">Severed abruptly, degrading working memory recall.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSubvocalizationRsvpEli10">Mutes your inner voice so violently you recognize letters but forget the plot.</span>
+                                        </div>
+                                    </td>
+                                    <td class="highlight-col">
+                                        <div class="mobile-col-label" aria-hidden="true">
+                                            <span class="mobile-label-sci" data-i18n="th">Tensor Reader Sliding Window</span>
+                                            <span class="mobile-label-eli10" data-i18n="thEli10">Tensor Reader Sliding Window</span>
+                                        </div>
+                                        <div class="table-cell-content">
+                                            <span class="cell-text-sci" data-i18n="rowSubvocalization">Decoupled progressively as visual chunking expands to 500+ WPM.</span>
+                                            <span class="cell-text-eli10" data-i18n="rowSubvocalizationEli10">Gently expands your recognition into multi-word visual chunks so speed unlocks naturally.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -2691,10 +2800,10 @@ body.page-ready {
                                     <span class="ergo-protocol-tag" data-i18n="ergoCard1Number">EYE LEVEL CALIBRATION</span>
                                     <h3 class="ergo-protocol-title" data-i18n="ergoCard1Title">The 38% Golden Ratio Focal Line</h3>
                                     <p class="ergo-protocol-lead" data-i18n="ergoCard1Desc">
-                                        Placing the Paraflow's Speed Reading window in the center of a monitor is <b>not</b> the best as it forces a horizontal gaze that actually causes neck strain after 20 minutes.  
+                                        Placing Tensor Reader's Speed Reading window in the center of a monitor is <b>not</b> the best as it forces a horizontal gaze that actually causes neck strain after 20 minutes.  
                                     </p>
                                     <p class="ergo-protocol-body">
-                                        ParaFlow anchors active word streams at <strong>38% from the screen top</strong>, precisely aligning with the human eye's natural 10° to 15° downward resting angle. This eliminates ocular muscle tension and promotes effortless neutral-spine reading endurance.
+                                        Tensor Reader anchors active word streams at <strong>38% from the screen top</strong>, precisely aligning with the human eye's natural 10° to 15° downward resting angle. This eliminates ocular muscle tension and promotes effortless neutral-spine reading endurance.
                                     </p>
                                 </div>
                                 <div class="ergo-panel-telemetry">
@@ -2869,25 +2978,25 @@ body.page-ready {
         </section>
 
         <section class="section-wrapper section-download" id="download">
-            <!-- Multi-Strata Fluid Wave Parallax Background (Todo-3) -->
+            <!-- Multi-Strata Fluid Wave Parallax Background -->
             <div class="section-parallax-bg" aria-hidden="true">
                 <div class="parallax-layer layer-waves-far" id="parallax-layer-waves-far">
-                    <img src="static/svg/abstract-waves-far.svg" class="parallax-svg" alt="" loading="lazy" />
+                    <img src="static/svg/abstract-waves-far.svg" class="parallax-svg" alt="" decoding="async" />
                 </div>
                 <div class="parallax-layer layer-waves-mid" id="parallax-layer-waves-mid">
-                    <img src="static/svg/abstract-waves-mid.svg" class="parallax-svg" alt="" loading="lazy" />
+                    <img src="static/svg/abstract-waves-mid.svg" class="parallax-svg" alt="" decoding="async" />
                 </div>
                 <div class="parallax-layer layer-waves-near" id="parallax-layer-waves-near">
-                    <img src="static/svg/abstract-waves-near.svg" class="parallax-svg" alt="" loading="lazy" />
+                    <img src="static/svg/abstract-waves-near.svg" class="parallax-svg" alt="" decoding="async" />
                 </div>
             </div>
 
             <div class="container download-container">
                 <header class="section-header">
                     <span class="section-kicker" data-i18n="downloadKicker">Download Extension</span>
-                    <h2 class="section-title download-main-title" data-i18n="downloadTitle">Get the ParaFlow - Browser Extenion</h2>
+                    <h2 class="section-title download-main-title" data-i18n="downloadTitle">Get the Tensor Reader - Browser Extension</h2>
                     <p class="section-subtitle" data-i18n="downloadSubtitle">
-                        Paraflow is a browser extension that is sandboxed in your browser of choice which enables a secure environment and your decicsion on which pages the extension are used.
+                        Tensor Reader is a browser extension that is sandboxed in your browser of choice which enables a secure environment and your decision on which pages the extension are used.
                     </p>
                 </header>
 
@@ -2896,7 +3005,7 @@ body.page-ready {
                     <div class="platform-card-header">
                         <h3 class="platform-heading" data-i18n="platformHeading">Browser Extensions</h3>
                         <p class="platform-subheading" data-i18n="platformSubheading">
-                            ParaFlow is available for the following browsers as an extension.
+                            Tensor Reader is available for the following browsers as an extension.
                         </p>
                     </div>
 
@@ -2956,15 +3065,15 @@ body.page-ready {
                             <span class="btn-coming-soon-tag" aria-hidden="true" data-i18n="comingSoon">Coming Soon</span>
                         </a>
                     </div>
-                    <a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/releases" class="browser-btn direct-download-pill" target="_blank" rel="noopener noreferrer" data-i18n="directDownloadPill">
+                    <a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing/releases" class="browser-btn direct-download-pill" target="_blank" rel="noopener noreferrer" data-i18n="directDownloadPill">
                         Or download directly
                     </a>
                 </div>
 
-                <!-- Community Feature Addition Cards (Todo-2 Slingshot Mechanics) -->
+                <!-- Community Feature Addition Cards (Slingshot Mechanics) -->
                 <div class="download-action-row" id="download-action-row">
                     <!-- Left Action Card: Feature Idea -->
-                    <a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/discussions" target="_blank" rel="noopener noreferrer" class="action-card card-feature-idea" id="btn-feature-idea" aria-label="Feature Idea: Add an Idea for possible future release">
+                    <a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing/discussions" target="_blank" rel="noopener noreferrer" class="action-card card-feature-idea" id="btn-feature-idea" aria-label="Feature Idea: Add an Idea for possible future release">
                         <div class="action-card-content">
                             <span class="action-card-kicker" data-i18n="featureIdeaKicker">★ Feature Idea ★</span>
                             <h4 class="action-card-title" data-i18n="featureIdeaTitle">Have an idea with potential? Submit a feature request by clicking here!</h4>
@@ -2982,7 +3091,7 @@ body.page-ready {
                     </a>
 
                     <!-- Right Action Card: Issue Report -->
-                    <a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/issues" target="_blank" rel="noopener noreferrer" class="action-card card-issue-report" id="btn-issue-report" aria-label="Issue? Please visit Paraflow's Github to submit a report for fixing">
+                    <a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing/issues" target="_blank" rel="noopener noreferrer" class="action-card card-issue-report" id="btn-issue-report" aria-label="Issue? Please visit Tensor Reader's GitHub to submit a report for fixing">
                         <div class="action-card-content">
                             <h4 class="action-card-title" data-i18n="issueReportTitle">Report an Issue: Click Here! To submit a report for response.</h4>
                             <span class="action-card-cta" data-i18n="issueReportCta">Notify the team.</span>
@@ -3081,13 +3190,13 @@ body.page-ready {
         <div class="container">
             <div class="footer-grid">
                 <div>
-                    <div class="footer-brand-title" data-i18n="footerBrandTitle">ParaFlow Speed Reading Engine</div>
+                    <div class="footer-brand-title" data-i18n="footerBrandTitle">Tensor Reader Speed Reading Engine</div>
                     <p style="max-width: 28rem; line-height: 1.6; margin-bottom: var(--space-sm);" data-i18n="footerBrandDesc">
                         A high-performance speed-reading engine designed to preserve parafoveal vision, stabilize ocular fixations, and maintain reading comprehension.
                     </p>
                     <p style="color: var(--text-muted);">
-                        <span data-i18n="footerGovernedPrefix">Built as a landing page for </span><a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing"
-                            style="color: var(--accent-amber);" data-i18n="footerGovernedLink">ParaFlow Reader Browser Extension</a><span data-i18n="footerGovernedSuffix">With Zero tracking. 100% local storage.</span>
+                        <span data-i18n="footerGovernedPrefix">Built as a landing page for </span><a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing" target="_blank" rel="noopener noreferrer"
+                            style="color: var(--accent-amber);" data-i18n="footerGovernedLink">Tensor Reader Browser Extension</a><span data-i18n="footerGovernedSuffix"> with Zero tracking. 100% local storage.</span>
                     </p>
                 </div>
 
@@ -3100,7 +3209,7 @@ body.page-ready {
                                 rel="noopener noreferrer" data-i18n="citationRayner">Rayner, K. (1998) Eye Movements in Reading</a></li>
                         <li><a href="https://doi.org/10.1037/0033-295X.87.4.329" target="_blank"
                                 rel="noopener noreferrer" data-i18n="citationJust">Just & Carpenter (1980) Cognitive Theory of Reading</a></li>
-                        <li><a href="https://doi.org/10.1016/0010-0285(79)90009-8" target="_blank"
+                        <li><a href="https://doi.org/10.3758/BF03203972" target="_blank"
                                 rel="noopener noreferrer" data-i18n="citationMcConkie">McConkie & Rayner (1975) Asymmetric Perceptual Span</a></li>
                     </ul>
                 </div>
@@ -3151,10 +3260,10 @@ body.page-ready {
                         style="font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); margin-bottom: var(--space-xs);" data-i18n="footerRepoHeading">
                         Repository</div>
                     <ul class="footer-citations-list">
-                        <li><a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing" target="_blank" rel="noopener noreferrer" data-i18n="repoLink">GitHub Source
+                        <li><a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing" target="_blank" rel="noopener noreferrer" data-i18n="repoLink">GitHub Source
                                 Repository</a></li>
                         <li><a href="#demo" data-i18n="workbenchLink">Interactive In-Page Workbench</a></li>
-                        <li><a href="https://github.com/ParaFlow-Speed-Reader/Paraflow-Landing/discussions" target="_blank" rel="noopener noreferrer" data-i18n="issuesLink">Community RFCs & Discussions</a></li>
+                        <li><a href="https://github.com/Tensor-Speed-Reader/TensorReader-Landing/discussions" target="_blank" rel="noopener noreferrer" data-i18n="issuesLink">Community RFCs & Discussions</a></li>
                     </ul>
                 </div>
 
@@ -3166,14 +3275,19 @@ body.page-ready {
                         <div style="font-weight: 600; color: var(--text-secondary); margin-bottom: var(--space-2xs);" data-i18n="footerDesignHeading">
                             Interested in the Design?</div>
                         <p style="line-height: 1.5; margin-bottom: var(--space-xs);" class="footer-about-text">
-                            <span data-i18n="footerDesignContactPrefix">Contact </span><a href="https://nicholaskoldys.dev" class="footer-about-link" target="_blank" rel="noopener noreferrer" style="color: var(--accent-amber); text-decoration: none;" data-i18n="footerDesignContactLink">NicholasKoldys.dev</a>
+                            <span data-i18n="footerDesignContactPrefix">Contact: </span><a href="https://nicholaskoldys.dev" class="footer-about-link" target="_blank" rel="noopener noreferrer" style="color: var(--accent-amber); text-decoration: none;" data-i18n="footerDesignContactLink">Developer Site [ goto > ]</a>
                         </p>
+                        <ul class="footer-citations-list" style="margin-top: var(--space-xs);">
+                            <li><a href="https://tensorreader.app/store" target="_blank" rel="noopener noreferrer" data-i18n="footerStoreLink">Store &amp; Lifetime Upgrades</a></li>
+                            <li><a href="https://tensorreader.app/terms" target="_blank" rel="noopener noreferrer" data-i18n="footerTermsLink">Terms of Sale &amp; Refunds</a></li>
+                            <li><a href="https://tensorreader.app/privacy" target="_blank" rel="noopener noreferrer" data-i18n="footerPrivacyLink">Privacy Policy</a></li>
+                        </ul>
                     </div>
                 </div>
             </div>
 
             <div class="footer-bottom-row">
-                <div data-i18n="footerLicense">MIT Licensed. Designed and built with verified LMS Color Space in Mind.</div>
+                <div data-i18n="footerLicense">Core extension free to use; optional paid modules licensed under Terms &amp; EULA. Designed and built with verified LMS Color Space in Mind.</div>
                 <div data-i18n="footerCompliance">Language Localized • Web-Accessible • Fast-load • Opt-in-Motion • WCAG 2.2 AA Compliant</div>
             </div>
 
@@ -3185,6 +3299,19 @@ body.page-ready {
     </footer>
 
     <aside class="accessibility-btns-host" aria-label="Accessibility and Navigation Controls">
+      <button id="btn-gyro-toggle"
+              class="gyro-toggle-btn"
+              type="button"
+              aria-label="Enable tilt parallax"
+              aria-pressed="false"
+              title="Enable tilt parallax">
+        <svg class="gyro-tilt-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-12 12 12)" stroke="currentColor" stroke-width="1.9" />
+      <path d="M4.5 9.5C3.5 11.2 3.5 13.4 4.5 15.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M19.5 8.9C20.5 10.6 20.5 12.8 19.5 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+      </button>
+
       <button id="btn-motion-toggle" 
               class="motion-toggle-btn" 
               type="button" 
@@ -3193,7 +3320,7 @@ body.page-ready {
               title="Pause page motion">
         <span class="motion-icon-wrapper icon-pause" aria-hidden="true">
           <svg class="motion-svg motion-svg-pause" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <!-- Spinning circular dashed pattern (Todo-1) -->
+      <!-- Spinning circular dashed pattern -->
       <g class="motion-spin-group">
         <circle class="motion-spin-ring" cx="22" cy="22" r="16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="18 10" />
         <path class="motion-spin-arrow" d="M33 13.5 L38.5 15 L35 20.5" fill="currentColor" />
@@ -3232,7 +3359,7 @@ body.page-ready {
         <line class="cursor-ray ray-3" x1="18.5" y1="13.5" x2="22.5" y2="9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
       </g>
 
-      <!-- Trailing motion velocity crescents / waves ))) (Todo-2) -->
+      <!-- Trailing motion velocity crescents / waves ))) -->
       <g class="cursor-velocity-crescents">
         <path class="velocity-crescent crescent-1" 
               d="M38 12 C42 18, 42 26, 38 32 C37 30.5, 37 13.5, 38 12 Z" 

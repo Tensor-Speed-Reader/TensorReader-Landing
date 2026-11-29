@@ -10,7 +10,7 @@ var PASSAGES = {
   },
   microkernel: {
     title: "Microkernel Playback Architecture",
-    text: `A resilient speed reading architecture separates playback scheduling from DOM mutation. In ParaFlow, the core engine functions as a decoupled microkernel operating on an immutable token stream. Tokens are pre-processed to identify punctuation weights, clause boundaries, and foveal coordinates. The playback loop uses high-precision monotonic clock scheduling, adjusting the delay dynamically between frames. Because browser layout engines can thrash under rapid updates, visual rendering is batched into dedicated presentation components mounted within an isolated Shadow Root. Ghost line and lookahead contexts are extracted as sliding slices, ensuring that cognitive anchors remain consistent across varying reading velocities.`
+    text: `A resilient speed reading architecture separates playback scheduling from DOM mutation. In Tensor Reader, the core engine functions as a decoupled microkernel operating on an immutable token stream. Tokens are pre-processed to identify punctuation weights, clause boundaries, and foveal coordinates. The playback loop uses high-precision monotonic clock scheduling, adjusting the delay dynamically between frames. Because browser layout engines can thrash under rapid updates, visual rendering is batched into dedicated presentation components mounted within an isolated Shadow Root. Ghost line and lookahead contexts are extracted as sliding slices, ensuring that cognitive anchors remain consistent across varying reading velocities.`
   },
   flowstate: {
     title: "Neurobiology of the Reading Flow State",
@@ -18,7 +18,7 @@ var PASSAGES = {
   },
   ergonomics: {
     title: "Parafoveal Ocular Ergonomics",
-    text: `Ocular alignment during prolonged speed-reading sessions requires rigorous ergonomic calibration. Traditional computer interfaces position content in the geometric center of the display, which often forces an unnatural upward gaze or promotes neck strain. ParaFlow applies a normalized focal baseline at thirty-eight percent from the viewport ceiling, corresponding to the Golden Ratio and matching the human ocular resting angle of ten to fifteen degrees downward. At a viewing distance of sixty centimeters, the foveal zone encompasses approximately three to four letters. The active reticle guide centers directly over the optimal recognition character, eliminating the need for exploratory corrective micro-saccades.`
+    text: `Ocular alignment during prolonged speed-reading sessions requires rigorous ergonomic calibration. Traditional computer interfaces position content in the geometric center of the display, which often forces an unnatural upward gaze or promotes neck strain. Tensor Reader applies a normalized focal baseline at thirty-eight percent from the viewport ceiling, corresponding to the Golden Ratio and matching the human ocular resting angle of ten to fifteen degrees downward. At a viewing distance of sixty centimeters, the foveal zone encompasses approximately three to four letters. The active reticle guide centers directly over the optimal recognition character, eliminating the need for exploratory corrective micro-saccades.`
   }
 };
 var ReadingToken = class {

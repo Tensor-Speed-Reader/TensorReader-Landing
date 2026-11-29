@@ -2,52 +2,6 @@ var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
-// src/landing/sections/Ergonomics/ErgoFoldController.ts
-var ErgoFoldController = class {
-  constructor() {
-    __publicField(this, "wrapper");
-    __publicField(this, "btn");
-    __publicField(this, "btnText");
-    __publicField(this, "showMoreText");
-    __publicField(this, "collapseText");
-    this.wrapper = document.getElementById("ergoFoldWrapper");
-    this.btn = document.getElementById("ergoFoldBtn");
-    this.btnText = this.btn?.querySelector(".ergo-fold-btn-text") || null;
-    this.showMoreText = this.btnText?.textContent || "Show Full Ergonomics Guide";
-    this.collapseText = "Collapse Ergonomics Guide";
-    if (!this.wrapper || !this.btn) return;
-    this.bindEvents();
-  }
-  bindEvents() {
-    if (!this.btn || !this.wrapper) return;
-    this.btn.addEventListener("click", () => {
-      if (!this.wrapper || !this.btn) return;
-      const isCollapsed = this.wrapper.classList.contains("is-collapsed");
-      if (isCollapsed) {
-        this.wrapper.classList.remove("is-collapsed");
-        this.wrapper.classList.add("is-expanded");
-        this.btn.setAttribute("aria-expanded", "true");
-        if (this.btnText) {
-          this.btnText.textContent = this.collapseText;
-          this.btnText.setAttribute("data-i18n", "ergoFoldCollapse");
-        }
-      } else {
-        this.wrapper.classList.remove("is-expanded");
-        this.wrapper.classList.add("is-collapsed");
-        this.btn.setAttribute("aria-expanded", "false");
-        if (this.btnText) {
-          this.btnText.textContent = this.showMoreText;
-          this.btnText.setAttribute("data-i18n", "ergoFoldShowMore");
-        }
-        const rect = this.wrapper.getBoundingClientRect();
-        if (rect.top < 80) {
-          this.wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }
-    });
-  }
-};
-
 // src/landing/sections/Ergonomics/ErgoStudioController.ts
 var ErgoStudioController = class {
   constructor() {
@@ -107,6 +61,5 @@ var ErgoStudioController = class {
   }
 };
 export {
-  ErgoFoldController,
   ErgoStudioController
 };

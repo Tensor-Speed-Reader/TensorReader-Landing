@@ -21,6 +21,7 @@ function safeSetStorage(key, val) {
 var _MotionToggleController = class _MotionToggleController {
   constructor() {
     __publicField(this, "motionBtn", null);
+    __publicField(this, "gyroBtn", null);
     __publicField(this, "jumpToTopBtn", null);
     __publicField(this, "host", null);
     __publicField(this, "isReduced", false);
@@ -29,17 +30,28 @@ var _MotionToggleController = class _MotionToggleController {
     __publicField(this, "lengthyTimeout");
     _MotionToggleController.instance = this;
     this.motionBtn = document.getElementById("btn-motion-toggle");
+    this.gyroBtn = document.getElementById("btn-gyro-toggle");
     this.jumpToTopBtn = document.getElementById("btn-jump-to-top");
     this.host = document.querySelector(".accessibility-btns-host");
     if (typeof window !== "undefined") {
-      window.__PARAFLOW_MOTION_CONTROLLER__ = this;
+      window.__MOTION_CONTROLLER__ = this;
     }
+    this.initInputCapability();
     this.initMotionState();
     this.bindEvents();
     this.initScrollDynamics();
   }
   static getInstance() {
     return _MotionToggleController.instance;
+  }
+  /**
+   * Check if the primary input device is a coarse touch screen without hover support
+   */
+  static isTouchDevice() {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    }
+    return false;
   }
   /**
    * Static query to check current motion state anywhere in the application
@@ -54,9 +66,7 @@ var _MotionToggleController = class _MotionToggleController {
     if (saved === "disabled") return true;
     if (saved === "enabled") return false;
     if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-      const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-      const osReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      return isTouch || osReduced;
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
     return false;
   }
@@ -69,8 +79,25 @@ var _MotionToggleController = class _MotionToggleController {
       _MotionToggleController.listeners.delete(callback);
     };
   }
+  initInputCapability() {
+    if (typeof document === "undefined") return;
+    const syncCapability = () => {
+      const isTouch = _MotionToggleController.isTouchDevice();
+      document.documentElement.setAttribute("data-input-mode", isTouch ? "touch" : "pointer");
+      if (isTouch && isDeviceTiltSupported()) {
+        document.documentElement.setAttribute("data-gyro-available", "true");
+      } else {
+        document.documentElement.removeAttribute("data-gyro-available");
+      }
+    };
+    syncCapability();
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      const mq = window.matchMedia("(hover: none) and (pointer: coarse)");
+      mq.addEventListener?.("change", syncCapability);
+    }
+  }
   /**
-   * Determine initial motion state based on localStorage, touch capabilities, or OS preferences
+   * Determine initial motion state based on localStorage or OS preferences
    */
   initMotionState() {
     const savedPref = safeGetStorage(_MotionToggleController.STORAGE_KEY);
@@ -79,16 +106,35 @@ var _MotionToggleController = class _MotionToggleController {
     } else if (savedPref === "enabled") {
       this.isReduced = false;
     } else {
-      const isTouch = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
       const osReduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      this.isReduced = isTouch || osReduced;
+      this.isReduced = osReduced;
     }
     this.applyMotionState(this.isReduced, false);
+  }
+  syncGyroButton(active) {
+    if (!this.gyroBtn) return;
+    this.gyroBtn.classList.toggle("is-gyro-active", active);
+    this.gyroBtn.setAttribute("aria-pressed", active ? "true" : "false");
+    this.gyroBtn.setAttribute("aria-label", active ? "Disable tilt parallax" : "Enable tilt parallax");
+    this.gyroBtn.setAttribute("title", active ? "Disable tilt parallax" : "Enable tilt parallax");
   }
   /**
    * Bind click and keyboard toggle events
    */
   bindEvents() {
+    if (this.gyroBtn) {
+      this.gyroBtn.addEventListener("click", () => {
+        if (this.isReduced) return;
+        if (isDeviceTiltEnabled()) {
+          disableDeviceTilt();
+          this.syncGyroButton(false);
+        } else {
+          void enableDeviceTilt().then((granted) => {
+            this.syncGyroButton(granted);
+          });
+        }
+      });
+    }
     if (!this.motionBtn) return;
     this.motionBtn.addEventListener("click", () => {
       this.toggleMotion();
@@ -136,6 +182,8 @@ var _MotionToggleController = class _MotionToggleController {
     if (typeof document !== "undefined") {
       if (reduced) {
         document.documentElement.setAttribute(_MotionToggleController.ROOT_ATTR, "true");
+        disableDeviceTilt();
+        this.syncGyroButton(false);
       } else {
         document.documentElement.removeAttribute(_MotionToggleController.ROOT_ATTR);
       }
@@ -168,7 +216,7 @@ var _MotionToggleController = class _MotionToggleController {
     });
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("paraflow:motion-change", {
+        new CustomEvent(":motion-change", {
           detail: { isReduced: reduced }
         })
       );
@@ -214,14 +262,95 @@ var _MotionToggleController = class _MotionToggleController {
     this.lastScrollY = currentScrollY;
   }
 };
-__publicField(_MotionToggleController, "STORAGE_KEY", "paraflow_motion");
+__publicField(_MotionToggleController, "STORAGE_KEY", "tensorreader_motion");
 __publicField(_MotionToggleController, "ROOT_ATTR", "data-reduce-motion");
 __publicField(_MotionToggleController, "listeners", /* @__PURE__ */ new Set());
 __publicField(_MotionToggleController, "instance", null);
 var MotionToggleController = _MotionToggleController;
 
 // src/landing/controllers/SectionParallaxController.ts
-var SectionParallaxController = class {
+var tiltListeners = /* @__PURE__ */ new Set();
+var tiltEnabled = false;
+var tiltState = { x: 0, y: 0, active: false };
+var tiltBaselineBeta = null;
+var tiltBaselineGamma = null;
+var tiltHandler = null;
+function clampUnit(value) {
+  return value < -1 ? -1 : value > 1 ? 1 : value;
+}
+function notifyTiltListeners() {
+  const snapshot = { ...tiltState };
+  tiltListeners.forEach((cb) => {
+    try {
+      cb(snapshot);
+    } catch {
+    }
+  });
+}
+function isDeviceTiltSupported() {
+  return typeof window !== "undefined" && "DeviceOrientationEvent" in window;
+}
+function isDeviceTiltEnabled() {
+  return tiltEnabled;
+}
+function subscribeDeviceTilt(cb) {
+  tiltListeners.add(cb);
+  cb({ ...tiltState });
+  return () => {
+    tiltListeners.delete(cb);
+  };
+}
+async function enableDeviceTilt() {
+  if (!isDeviceTiltSupported()) return false;
+  if (tiltEnabled) return true;
+  const orientationCtor = window.DeviceOrientationEvent;
+  if (orientationCtor && typeof orientationCtor.requestPermission === "function") {
+    try {
+      const result = await orientationCtor.requestPermission();
+      if (result !== "granted") {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+  tiltBaselineBeta = null;
+  tiltBaselineGamma = null;
+  tiltEnabled = true;
+  tiltHandler = (e) => {
+    if (!tiltEnabled || e.beta === null || e.gamma === null || !Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) {
+      return;
+    }
+    if (tiltBaselineBeta === null || tiltBaselineGamma === null) {
+      tiltBaselineBeta = e.beta;
+      tiltBaselineGamma = e.gamma;
+    }
+    const normX = clampUnit((e.gamma - tiltBaselineGamma) / 25);
+    const normY = clampUnit((e.beta - tiltBaselineBeta) / 25);
+    tiltState = {
+      x: tiltState.x + (normX - tiltState.x) * 0.18,
+      y: tiltState.y + (normY - tiltState.y) * 0.18,
+      active: true
+    };
+    notifyTiltListeners();
+  };
+  window.addEventListener("deviceorientation", tiltHandler, { passive: true });
+  tiltState = { ...tiltState, active: true };
+  notifyTiltListeners();
+  return true;
+}
+function disableDeviceTilt() {
+  if (tiltHandler && typeof window !== "undefined") {
+    window.removeEventListener("deviceorientation", tiltHandler);
+  }
+  tiltHandler = null;
+  tiltEnabled = false;
+  tiltBaselineBeta = null;
+  tiltBaselineGamma = null;
+  tiltState = { x: 0, y: 0, active: false };
+  notifyTiltListeners();
+}
+var _SectionParallaxController = class _SectionParallaxController {
   constructor(options) {
     __publicField(this, "section");
     __publicField(this, "layer");
@@ -233,17 +362,30 @@ var SectionParallaxController = class {
     __publicField(this, "waveSpeed");
     __publicField(this, "waveFrequency");
     __publicField(this, "wavePhase");
+    __publicField(this, "mobileScrollScale");
+    __publicField(this, "mobileWaveScale");
+    __publicField(this, "mobileFpsCap");
+    __publicField(this, "isTouchMode", false);
+    __publicField(this, "stableWinWidth", 0);
+    __publicField(this, "stableWinHeight", 800);
+    __publicField(this, "lastTickTimestamp", null);
     __publicField(this, "isTicking", false);
     __publicField(this, "isLooping", false);
     __publicField(this, "isInView", false);
-    __publicField(this, "rafId", null);
     __publicField(this, "observer", null);
     __publicField(this, "cleanupListeners", []);
+    __publicField(this, "scrollDirty", true);
+    __publicField(this, "cachedScrollX", 0);
+    __publicField(this, "cachedScrollY", 0);
+    __publicField(this, "cachedInRange", true);
     // gyroscope / pointer (normalized -1 to +1)
     __publicField(this, "targetMouseX", 0);
     __publicField(this, "targetMouseY", 0);
     __publicField(this, "currentMouseX", 0);
     __publicField(this, "currentMouseY", 0);
+    __publicField(this, "tiltX", 0);
+    __publicField(this, "tiltY", 0);
+    __publicField(this, "tiltActive", false);
     __publicField(this, "prefersReducedMotion", false);
     const {
       sectionId,
@@ -256,7 +398,10 @@ var SectionParallaxController = class {
       mouseYRate = 15,
       waveSpeed = 0.3,
       waveFrequency = 1.05,
-      wavePhase = 0
+      wavePhase = 0,
+      mobileScrollScale = 0.55,
+      mobileWaveScale = 0.5,
+      mobileFpsCap = 30
     } = options;
     this.section = document.getElementById(sectionId);
     this.layer = document.getElementById(layerId);
@@ -267,6 +412,13 @@ var SectionParallaxController = class {
     this.waveSpeed = waveSpeed;
     this.waveFrequency = waveFrequency;
     this.wavePhase = wavePhase;
+    this.mobileScrollScale = mobileScrollScale;
+    this.mobileWaveScale = mobileWaveScale;
+    this.mobileFpsCap = Math.max(1, mobileFpsCap);
+    if (typeof window !== "undefined") {
+      this.stableWinWidth = window.innerWidth || 0;
+      this.stableWinHeight = window.innerHeight || 800;
+    }
     const requestedType = parallaxType || type;
     if (requestedType) {
       this.parallaxType = requestedType;
@@ -276,31 +428,36 @@ var SectionParallaxController = class {
       this.parallaxType = "pointer";
     }
     if (!this.section || !this.layer) return;
+    this.isTouchMode = MotionToggleController.isTouchDevice();
     this.prefersReducedMotion = MotionToggleController.isReducedMotion();
     this.init();
   }
   isSineWave() {
     return this.parallaxType === "sine-wave" || this.parallaxType === "wave" || this.parallaxType === "passive-wave" || this.parallaxType === "passive";
   }
+  usesPassiveLoop() {
+    return this.isSineWave() || this.isTouchMode && (this.mouseXRate !== 0 || this.mouseYRate !== 0);
+  }
   getParallaxType() {
     return this.parallaxType;
   }
   init() {
     if (!this.section) return;
-    if (this.isSineWave() && this.layer) {
+    if (this.usesPassiveLoop() && this.layer) {
       this.layer.style.transition = "none";
     }
     if (typeof IntersectionObserver !== "undefined") {
       this.observer = new IntersectionObserver((entries) => {
         this.isInView = entries[0]?.isIntersecting ?? true;
         if (this.isInView) {
-          if (this.isSineWave()) {
+          this.scrollDirty = true;
+          if (this.usesPassiveLoop()) {
             this.startPassiveLoop();
           } else {
             this.requestUpdate();
           }
         } else {
-          if (this.isSineWave()) {
+          if (this.usesPassiveLoop()) {
             this.stopPassiveLoop();
           }
         }
@@ -310,12 +467,22 @@ var SectionParallaxController = class {
       this.isInView = true;
     }
     const onScroll = () => {
-      if (!this.isSineWave()) {
+      this.scrollDirty = true;
+      if (!this.usesPassiveLoop()) {
         this.requestUpdate();
       }
     };
     const onResize = () => {
-      if (!this.isSineWave()) {
+      if (typeof window !== "undefined") {
+        const nextW = window.innerWidth || this.stableWinWidth;
+        const nextH = window.innerHeight || this.stableWinHeight;
+        if (nextW !== this.stableWinWidth || Math.abs(nextH - this.stableWinHeight) > 120) {
+          this.stableWinWidth = nextW;
+          this.stableWinHeight = nextH;
+        }
+      }
+      this.scrollDirty = true;
+      if (!this.usesPassiveLoop()) {
         this.requestUpdate();
       }
     };
@@ -325,7 +492,7 @@ var SectionParallaxController = class {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     });
-    if (!this.isSineWave()) {
+    if (!this.isSineWave() && !this.isTouchMode) {
       const onPointerMove = (e) => {
         if (!this.isInView || this.prefersReducedMotion || !this.section) return;
         const rect = this.section.getBoundingClientRect();
@@ -347,17 +514,25 @@ var SectionParallaxController = class {
         this.section?.removeEventListener("pointerleave", onPointerLeave);
       });
     }
+    if (this.isTouchMode) {
+      const unsubTilt = subscribeDeviceTilt((state) => {
+        this.tiltX = state.x;
+        this.tiltY = state.y;
+        this.tiltActive = state.active;
+      });
+      this.cleanupListeners.push(unsubTilt);
+    }
     const unlistenMotion = MotionToggleController.addMotionListener((reduced) => {
       this.prefersReducedMotion = reduced;
       if (reduced) {
-        if (this.isSineWave()) {
+        if (this.usesPassiveLoop()) {
           this.stopPassiveLoop();
         }
         if (this.layer) {
           this.layer.style.transform = "translate3d(0, 0, 0)";
         }
       } else {
-        if (this.isSineWave()) {
+        if (this.usesPassiveLoop()) {
           this.startPassiveLoop();
         } else {
           this.requestUpdate();
@@ -371,12 +546,12 @@ var SectionParallaxController = class {
         if (customEvent.detail && typeof customEvent.detail.isReduced === "boolean") {
           this.prefersReducedMotion = customEvent.detail.isReduced;
           if (this.prefersReducedMotion) {
-            if (this.isSineWave()) {
+            if (this.usesPassiveLoop()) {
               this.stopPassiveLoop();
             }
             if (this.layer) this.layer.style.transform = "translate3d(0, 0, 0)";
           } else {
-            if (this.isSineWave()) {
+            if (this.usesPassiveLoop()) {
               this.startPassiveLoop();
             } else {
               this.requestUpdate();
@@ -384,46 +559,67 @@ var SectionParallaxController = class {
           }
         }
       };
-      window.addEventListener("paraflow:motion-change", onMotionChange);
+      window.addEventListener(":motion-change", onMotionChange);
       this.cleanupListeners.push(() => {
-        window.removeEventListener("paraflow:motion-change", onMotionChange);
+        window.removeEventListener(":motion-change", onMotionChange);
       });
     }
-    if (this.isSineWave()) {
+    if (this.usesPassiveLoop()) {
       this.startPassiveLoop();
     } else {
       this.updateParallax();
     }
   }
+  static scheduleSharedTick() {
+    if (_SectionParallaxController.sharedRafId !== null || _SectionParallaxController.activeSineControllers.size === 0) {
+      return;
+    }
+    const tick = (timestamp) => {
+      _SectionParallaxController.sharedRafId = null;
+      if (_SectionParallaxController.activeSineControllers.size === 0) return;
+      for (const ctrl of _SectionParallaxController.activeSineControllers) {
+        if (!ctrl.isLooping || !ctrl.isInView || ctrl.prefersReducedMotion) {
+          ctrl.isLooping = false;
+          _SectionParallaxController.activeSineControllers.delete(ctrl);
+          continue;
+        }
+        if (ctrl.isTouchMode && timestamp !== void 0) {
+          const minInterval = 1e3 / ctrl.mobileFpsCap;
+          if (ctrl.lastTickTimestamp !== null && timestamp - ctrl.lastTickTimestamp < minInterval) {
+            continue;
+          }
+          ctrl.lastTickTimestamp = timestamp;
+        }
+        ctrl.updateParallax(timestamp);
+      }
+      if (_SectionParallaxController.activeSineControllers.size > 0) {
+        _SectionParallaxController.scheduleSharedTick();
+      }
+    };
+    const raf = typeof window !== "undefined" && typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
+    _SectionParallaxController.sharedRafId = raf(tick);
+  }
   startPassiveLoop() {
     if (this.isLooping || !this.isInView || this.prefersReducedMotion) return;
+    this.lastTickTimestamp = null;
     this.isLooping = true;
-    const loop = (timestamp) => {
-      if (!this.isLooping || !this.isInView || this.prefersReducedMotion) {
-        this.isLooping = false;
-        this.rafId = null;
-        return;
-      }
-      this.updateParallax(timestamp);
-      const raf2 = typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
-      this.rafId = raf2(loop);
-    };
-    const raf = typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
-    this.rafId = raf(loop);
+    _SectionParallaxController.activeSineControllers.add(this);
+    _SectionParallaxController.scheduleSharedTick();
   }
   stopPassiveLoop() {
     this.isLooping = false;
-    if (this.rafId !== null) {
+    _SectionParallaxController.activeSineControllers.delete(this);
+    if (_SectionParallaxController.activeSineControllers.size === 0 && _SectionParallaxController.sharedRafId !== null) {
       if (typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
-        window.cancelAnimationFrame(this.rafId);
+        window.cancelAnimationFrame(_SectionParallaxController.sharedRafId);
       } else {
-        clearTimeout(this.rafId);
+        clearTimeout(_SectionParallaxController.sharedRafId);
       }
-      this.rafId = null;
+      _SectionParallaxController.sharedRafId = null;
     }
   }
   requestUpdate() {
-    if (this.isSineWave()) {
+    if (this.usesPassiveLoop()) {
       this.startPassiveLoop();
       return;
     }
@@ -437,20 +633,28 @@ var SectionParallaxController = class {
     }
   }
   updateParallax(timestamp) {
-    const isReduced = this.prefersReducedMotion || MotionToggleController.isReducedMotion();
     if (!this.section || !this.layer) return;
-    if (isReduced) {
+    if (this.prefersReducedMotion) {
       this.layer.style.transform = "translate3d(0, 0, 0)";
       return;
     }
-    const rect = this.section.getBoundingClientRect();
-    const winHeight = window.innerHeight || 800;
-    if (rect.bottom < -60 || rect.top > winHeight + 60) return;
-    const totalRange = winHeight + rect.height;
-    const progress = (winHeight - rect.top) / totalRange;
-    const centeredProgress = Math.max(0, Math.min(1, progress)) - 0.5;
-    const scrollY = centeredProgress * this.scrollYRate;
-    const scrollX = centeredProgress * this.scrollXRate;
+    if (this.scrollDirty) {
+      const rect = this.section.getBoundingClientRect();
+      const winHeight = this.isTouchMode ? this.stableWinHeight : window.innerHeight || 800;
+      this.cachedInRange = !(rect.bottom < -60 || rect.top > winHeight + 60);
+      if (this.cachedInRange) {
+        const totalRange = winHeight + rect.height;
+        const progress = (winHeight - rect.top) / totalRange;
+        const centeredProgress = Math.max(0, Math.min(1, progress)) - 0.5;
+        this.cachedScrollY = centeredProgress * this.scrollYRate;
+        this.cachedScrollX = centeredProgress * this.scrollXRate;
+      }
+      this.scrollDirty = false;
+    }
+    if (!this.cachedInRange) return;
+    const effectiveScrollScale = this.isTouchMode ? this.mobileScrollScale : 1;
+    const scrollY = this.cachedScrollY * effectiveScrollScale;
+    const scrollX = this.cachedScrollX * effectiveScrollScale;
     let dynamicX = 0;
     let dynamicY = 0;
     if (this.isSineWave()) {
@@ -458,8 +662,19 @@ var SectionParallaxController = class {
       const angle = now * 1e-3 * this.waveFrequency * this.waveSpeed + this.wavePhase;
       const waveX = Math.sin(angle);
       const waveY = Math.cos(angle * 0.85);
-      dynamicX = waveX * this.mouseXRate;
-      dynamicY = waveY * this.mouseYRate;
+      const waveAmp = this.isTouchMode ? this.mobileWaveScale : 1;
+      dynamicX = waveX * this.mouseXRate * waveAmp + (this.isTouchMode && this.tiltActive ? this.tiltX * this.mouseXRate * 0.35 : 0);
+      dynamicY = waveY * this.mouseYRate * waveAmp + (this.isTouchMode && this.tiltActive ? this.tiltY * this.mouseYRate * 0.35 : 0);
+    } else if (this.isTouchMode) {
+      if (this.tiltActive) {
+        dynamicX = this.tiltX * this.mouseXRate * 0.85;
+        dynamicY = this.tiltY * this.mouseYRate * 0.85;
+      } else {
+        const now = timestamp ?? (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
+        const angle = now * 1e-3 * this.waveFrequency * this.waveSpeed + this.wavePhase;
+        dynamicX = Math.sin(angle) * this.mouseXRate * this.mobileWaveScale;
+        dynamicY = Math.cos(angle * 0.85) * this.mouseYRate * this.mobileWaveScale;
+      }
     } else {
       this.currentMouseX += (this.targetMouseX - this.currentMouseX) * 0.12;
       this.currentMouseY += (this.targetMouseY - this.currentMouseY) * 0.12;
@@ -471,7 +686,7 @@ var SectionParallaxController = class {
     }
     const totalX = scrollX + dynamicX;
     const totalY = scrollY + dynamicY;
-    this.layer.style.transform = `translate3d(${totalX.toFixed(1)}px, ${totalY.toFixed(1)}px, 0)`;
+    this.layer.style.transform = `translate3d(${totalX.toFixed(3)}px, ${totalY.toFixed(3)}px, 0)`;
   }
   destroy() {
     this.stopPassiveLoop();
@@ -483,8 +698,16 @@ var SectionParallaxController = class {
     this.cleanupListeners = [];
   }
 };
+__publicField(_SectionParallaxController, "activeSineControllers", /* @__PURE__ */ new Set());
+__publicField(_SectionParallaxController, "sharedRafId", null);
+var SectionParallaxController = _SectionParallaxController;
 var MissionParallaxController = SectionParallaxController;
 export {
   MissionParallaxController,
-  SectionParallaxController
+  SectionParallaxController,
+  disableDeviceTilt,
+  enableDeviceTilt,
+  isDeviceTiltEnabled,
+  isDeviceTiltSupported,
+  subscribeDeviceTilt
 };

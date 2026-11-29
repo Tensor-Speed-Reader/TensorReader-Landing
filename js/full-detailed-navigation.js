@@ -120,31 +120,40 @@ var NavigationController = class {
   }
   loadHdBrandIcons() {
     if (typeof document === "undefined") return;
+    const iconLinkHref = document.querySelector('link[rel="icon"]')?.getAttribute("href");
+    const isSubpageRoute = typeof window !== "undefined" && /^\/(store|terms|privacy)(\/|$)/.test(window.location.pathname);
     const hdImgs = document.querySelectorAll(".brand-icon-hd");
     hdImgs.forEach((hdImg) => {
-      if (hdImg.dataset.hdAsset) {
-        hdImg.src = hdImg.dataset.hdAsset;
-        if (hdImg.complete && hdImg.naturalWidth > 0) {
+      let asset = hdImg.dataset.hdAsset;
+      if (!asset) return;
+      if (asset === "favicon.svg") {
+        if (iconLinkHref && iconLinkHref.endsWith("favicon.svg")) {
+          asset = iconLinkHref;
+        } else if (isSubpageRoute) {
+          asset = "../favicon.svg";
+        }
+      }
+      hdImg.src = asset;
+      if (hdImg.complete && hdImg.naturalWidth > 0) {
+        hdImg.classList.add("is-loaded");
+        hdImg.parentElement?.classList.add("has-hd-loaded");
+      } else {
+        hdImg.onload = () => {
           hdImg.classList.add("is-loaded");
           hdImg.parentElement?.classList.add("has-hd-loaded");
-        } else {
-          hdImg.onload = () => {
-            hdImg.classList.add("is-loaded");
-            hdImg.parentElement?.classList.add("has-hd-loaded");
-          };
-        }
+        };
       }
     });
   }
   handleResize() {
-    if (typeof window !== "undefined" && window.innerWidth >= 850 && this.isOpen) {
+    if (typeof window !== "undefined" && window.innerWidth > 1125 && this.isOpen) {
       this.closeDrawer();
     }
   }
   syncThemeState() {
     if (typeof document === "undefined") return;
     try {
-      const savedTheme = localStorage.getItem("paraflow_theme");
+      const savedTheme = localStorage.getItem("tensorreader_theme");
       if (savedTheme === "light") {
         document.documentElement.setAttribute("data-theme", "light");
         this.updateColorSchemeMeta("light");
@@ -162,7 +171,7 @@ var NavigationController = class {
     document.documentElement.setAttribute("data-theme", next);
     this.updateColorSchemeMeta(next);
     try {
-      localStorage.setItem("paraflow_theme", next);
+      localStorage.setItem("tensorreader_theme", next);
     } catch {
     }
   }

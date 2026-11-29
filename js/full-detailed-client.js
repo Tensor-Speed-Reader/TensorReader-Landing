@@ -120,31 +120,40 @@ var NavigationController = class {
   }
   loadHdBrandIcons() {
     if (typeof document === "undefined") return;
+    const iconLinkHref = document.querySelector('link[rel="icon"]')?.getAttribute("href");
+    const isSubpageRoute = typeof window !== "undefined" && /^\/(store|terms|privacy)(\/|$)/.test(window.location.pathname);
     const hdImgs = document.querySelectorAll(".brand-icon-hd");
     hdImgs.forEach((hdImg) => {
-      if (hdImg.dataset.hdAsset) {
-        hdImg.src = hdImg.dataset.hdAsset;
-        if (hdImg.complete && hdImg.naturalWidth > 0) {
+      let asset = hdImg.dataset.hdAsset;
+      if (!asset) return;
+      if (asset === "favicon.svg") {
+        if (iconLinkHref && iconLinkHref.endsWith("favicon.svg")) {
+          asset = iconLinkHref;
+        } else if (isSubpageRoute) {
+          asset = "../favicon.svg";
+        }
+      }
+      hdImg.src = asset;
+      if (hdImg.complete && hdImg.naturalWidth > 0) {
+        hdImg.classList.add("is-loaded");
+        hdImg.parentElement?.classList.add("has-hd-loaded");
+      } else {
+        hdImg.onload = () => {
           hdImg.classList.add("is-loaded");
           hdImg.parentElement?.classList.add("has-hd-loaded");
-        } else {
-          hdImg.onload = () => {
-            hdImg.classList.add("is-loaded");
-            hdImg.parentElement?.classList.add("has-hd-loaded");
-          };
-        }
+        };
       }
     });
   }
   handleResize() {
-    if (typeof window !== "undefined" && window.innerWidth >= 850 && this.isOpen) {
+    if (typeof window !== "undefined" && window.innerWidth > 1125 && this.isOpen) {
       this.closeDrawer();
     }
   }
   syncThemeState() {
     if (typeof document === "undefined") return;
     try {
-      const savedTheme = localStorage.getItem("paraflow_theme");
+      const savedTheme = localStorage.getItem("tensorreader_theme");
       if (savedTheme === "light") {
         document.documentElement.setAttribute("data-theme", "light");
         this.updateColorSchemeMeta("light");
@@ -162,7 +171,7 @@ var NavigationController = class {
     document.documentElement.setAttribute("data-theme", next);
     this.updateColorSchemeMeta(next);
     try {
-      localStorage.setItem("paraflow_theme", next);
+      localStorage.setItem("tensorreader_theme", next);
     } catch {
     }
   }
@@ -201,6 +210,440 @@ var NavigationController = class {
   }
 };
 
+// src/landing/controllers/SectionParallaxController.ts
+var tiltListeners = /* @__PURE__ */ new Set();
+var tiltEnabled = false;
+var tiltState = { x: 0, y: 0, active: false };
+var tiltBaselineBeta = null;
+var tiltBaselineGamma = null;
+var tiltHandler = null;
+function clampUnit(value) {
+  return value < -1 ? -1 : value > 1 ? 1 : value;
+}
+function notifyTiltListeners() {
+  const snapshot = { ...tiltState };
+  tiltListeners.forEach((cb) => {
+    try {
+      cb(snapshot);
+    } catch {
+    }
+  });
+}
+function isDeviceTiltSupported() {
+  return typeof window !== "undefined" && "DeviceOrientationEvent" in window;
+}
+function isDeviceTiltEnabled() {
+  return tiltEnabled;
+}
+function subscribeDeviceTilt(cb) {
+  tiltListeners.add(cb);
+  cb({ ...tiltState });
+  return () => {
+    tiltListeners.delete(cb);
+  };
+}
+async function enableDeviceTilt() {
+  if (!isDeviceTiltSupported()) return false;
+  if (tiltEnabled) return true;
+  const orientationCtor = window.DeviceOrientationEvent;
+  if (orientationCtor && typeof orientationCtor.requestPermission === "function") {
+    try {
+      const result = await orientationCtor.requestPermission();
+      if (result !== "granted") {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+  tiltBaselineBeta = null;
+  tiltBaselineGamma = null;
+  tiltEnabled = true;
+  tiltHandler = (e) => {
+    if (!tiltEnabled || e.beta === null || e.gamma === null || !Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) {
+      return;
+    }
+    if (tiltBaselineBeta === null || tiltBaselineGamma === null) {
+      tiltBaselineBeta = e.beta;
+      tiltBaselineGamma = e.gamma;
+    }
+    const normX = clampUnit((e.gamma - tiltBaselineGamma) / 25);
+    const normY = clampUnit((e.beta - tiltBaselineBeta) / 25);
+    tiltState = {
+      x: tiltState.x + (normX - tiltState.x) * 0.18,
+      y: tiltState.y + (normY - tiltState.y) * 0.18,
+      active: true
+    };
+    notifyTiltListeners();
+  };
+  window.addEventListener("deviceorientation", tiltHandler, { passive: true });
+  tiltState = { ...tiltState, active: true };
+  notifyTiltListeners();
+  return true;
+}
+function disableDeviceTilt() {
+  if (tiltHandler && typeof window !== "undefined") {
+    window.removeEventListener("deviceorientation", tiltHandler);
+  }
+  tiltHandler = null;
+  tiltEnabled = false;
+  tiltBaselineBeta = null;
+  tiltBaselineGamma = null;
+  tiltState = { x: 0, y: 0, active: false };
+  notifyTiltListeners();
+}
+var _SectionParallaxController = class _SectionParallaxController {
+  constructor(options) {
+    __publicField(this, "section");
+    __publicField(this, "layer");
+    __publicField(this, "scrollYRate");
+    __publicField(this, "scrollXRate");
+    __publicField(this, "mouseXRate");
+    __publicField(this, "mouseYRate");
+    __publicField(this, "parallaxType");
+    __publicField(this, "waveSpeed");
+    __publicField(this, "waveFrequency");
+    __publicField(this, "wavePhase");
+    __publicField(this, "mobileScrollScale");
+    __publicField(this, "mobileWaveScale");
+    __publicField(this, "mobileFpsCap");
+    __publicField(this, "isTouchMode", false);
+    __publicField(this, "stableWinWidth", 0);
+    __publicField(this, "stableWinHeight", 800);
+    __publicField(this, "lastTickTimestamp", null);
+    __publicField(this, "isTicking", false);
+    __publicField(this, "isLooping", false);
+    __publicField(this, "isInView", false);
+    __publicField(this, "observer", null);
+    __publicField(this, "cleanupListeners", []);
+    __publicField(this, "scrollDirty", true);
+    __publicField(this, "cachedScrollX", 0);
+    __publicField(this, "cachedScrollY", 0);
+    __publicField(this, "cachedInRange", true);
+    // gyroscope / pointer (normalized -1 to +1)
+    __publicField(this, "targetMouseX", 0);
+    __publicField(this, "targetMouseY", 0);
+    __publicField(this, "currentMouseX", 0);
+    __publicField(this, "currentMouseY", 0);
+    __publicField(this, "tiltX", 0);
+    __publicField(this, "tiltY", 0);
+    __publicField(this, "tiltActive", false);
+    __publicField(this, "prefersReducedMotion", false);
+    const {
+      sectionId,
+      layerId,
+      type,
+      parallaxType,
+      scrollYRate = -100,
+      scrollXRate = 0,
+      mouseXRate = 20,
+      mouseYRate = 15,
+      waveSpeed = 0.3,
+      waveFrequency = 1.05,
+      wavePhase = 0,
+      mobileScrollScale = 0.55,
+      mobileWaveScale = 0.5,
+      mobileFpsCap = 30
+    } = options;
+    this.section = document.getElementById(sectionId);
+    this.layer = document.getElementById(layerId);
+    this.scrollYRate = scrollYRate;
+    this.scrollXRate = scrollXRate;
+    this.mouseXRate = mouseXRate;
+    this.mouseYRate = mouseYRate;
+    this.waveSpeed = waveSpeed;
+    this.waveFrequency = waveFrequency;
+    this.wavePhase = wavePhase;
+    this.mobileScrollScale = mobileScrollScale;
+    this.mobileWaveScale = mobileWaveScale;
+    this.mobileFpsCap = Math.max(1, mobileFpsCap);
+    if (typeof window !== "undefined") {
+      this.stableWinWidth = window.innerWidth || 0;
+      this.stableWinHeight = window.innerHeight || 800;
+    }
+    const requestedType = parallaxType || type;
+    if (requestedType) {
+      this.parallaxType = requestedType;
+    } else if (sectionId === "download" || this.section?.classList.contains("section-download")) {
+      this.parallaxType = "sine-wave";
+    } else {
+      this.parallaxType = "pointer";
+    }
+    if (!this.section || !this.layer) return;
+    this.isTouchMode = MotionToggleController.isTouchDevice();
+    this.prefersReducedMotion = MotionToggleController.isReducedMotion();
+    this.init();
+  }
+  isSineWave() {
+    return this.parallaxType === "sine-wave" || this.parallaxType === "wave" || this.parallaxType === "passive-wave" || this.parallaxType === "passive";
+  }
+  usesPassiveLoop() {
+    return this.isSineWave() || this.isTouchMode && (this.mouseXRate !== 0 || this.mouseYRate !== 0);
+  }
+  getParallaxType() {
+    return this.parallaxType;
+  }
+  init() {
+    if (!this.section) return;
+    if (this.usesPassiveLoop() && this.layer) {
+      this.layer.style.transition = "none";
+    }
+    if (typeof IntersectionObserver !== "undefined") {
+      this.observer = new IntersectionObserver((entries) => {
+        this.isInView = entries[0]?.isIntersecting ?? true;
+        if (this.isInView) {
+          this.scrollDirty = true;
+          if (this.usesPassiveLoop()) {
+            this.startPassiveLoop();
+          } else {
+            this.requestUpdate();
+          }
+        } else {
+          if (this.usesPassiveLoop()) {
+            this.stopPassiveLoop();
+          }
+        }
+      }, { rootMargin: "120px 0px 120px 0px" });
+      this.observer.observe(this.section);
+    } else {
+      this.isInView = true;
+    }
+    const onScroll = () => {
+      this.scrollDirty = true;
+      if (!this.usesPassiveLoop()) {
+        this.requestUpdate();
+      }
+    };
+    const onResize = () => {
+      if (typeof window !== "undefined") {
+        const nextW = window.innerWidth || this.stableWinWidth;
+        const nextH = window.innerHeight || this.stableWinHeight;
+        if (nextW !== this.stableWinWidth || Math.abs(nextH - this.stableWinHeight) > 120) {
+          this.stableWinWidth = nextW;
+          this.stableWinHeight = nextH;
+        }
+      }
+      this.scrollDirty = true;
+      if (!this.usesPassiveLoop()) {
+        this.requestUpdate();
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    this.cleanupListeners.push(() => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    });
+    if (!this.isSineWave() && !this.isTouchMode) {
+      const onPointerMove = (e) => {
+        if (!this.isInView || this.prefersReducedMotion || !this.section) return;
+        const rect = this.section.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          this.targetMouseX = (e.clientX - rect.left) / rect.width * 2 - 1;
+          this.targetMouseY = (e.clientY - rect.top) / rect.height * 2 - 1;
+          this.requestUpdate();
+        }
+      };
+      const onPointerLeave = () => {
+        this.targetMouseX = 0;
+        this.targetMouseY = 0;
+        this.requestUpdate();
+      };
+      this.section.addEventListener("pointermove", onPointerMove, { passive: true });
+      this.section.addEventListener("pointerleave", onPointerLeave, { passive: true });
+      this.cleanupListeners.push(() => {
+        this.section?.removeEventListener("pointermove", onPointerMove);
+        this.section?.removeEventListener("pointerleave", onPointerLeave);
+      });
+    }
+    if (this.isTouchMode) {
+      const unsubTilt = subscribeDeviceTilt((state) => {
+        this.tiltX = state.x;
+        this.tiltY = state.y;
+        this.tiltActive = state.active;
+      });
+      this.cleanupListeners.push(unsubTilt);
+    }
+    const unlistenMotion = MotionToggleController.addMotionListener((reduced) => {
+      this.prefersReducedMotion = reduced;
+      if (reduced) {
+        if (this.usesPassiveLoop()) {
+          this.stopPassiveLoop();
+        }
+        if (this.layer) {
+          this.layer.style.transform = "translate3d(0, 0, 0)";
+        }
+      } else {
+        if (this.usesPassiveLoop()) {
+          this.startPassiveLoop();
+        } else {
+          this.requestUpdate();
+        }
+      }
+    });
+    this.cleanupListeners.push(unlistenMotion);
+    if (typeof window !== "undefined") {
+      const onMotionChange = (e) => {
+        const customEvent = e;
+        if (customEvent.detail && typeof customEvent.detail.isReduced === "boolean") {
+          this.prefersReducedMotion = customEvent.detail.isReduced;
+          if (this.prefersReducedMotion) {
+            if (this.usesPassiveLoop()) {
+              this.stopPassiveLoop();
+            }
+            if (this.layer) this.layer.style.transform = "translate3d(0, 0, 0)";
+          } else {
+            if (this.usesPassiveLoop()) {
+              this.startPassiveLoop();
+            } else {
+              this.requestUpdate();
+            }
+          }
+        }
+      };
+      window.addEventListener(":motion-change", onMotionChange);
+      this.cleanupListeners.push(() => {
+        window.removeEventListener(":motion-change", onMotionChange);
+      });
+    }
+    if (this.usesPassiveLoop()) {
+      this.startPassiveLoop();
+    } else {
+      this.updateParallax();
+    }
+  }
+  static scheduleSharedTick() {
+    if (_SectionParallaxController.sharedRafId !== null || _SectionParallaxController.activeSineControllers.size === 0) {
+      return;
+    }
+    const tick = (timestamp) => {
+      _SectionParallaxController.sharedRafId = null;
+      if (_SectionParallaxController.activeSineControllers.size === 0) return;
+      for (const ctrl of _SectionParallaxController.activeSineControllers) {
+        if (!ctrl.isLooping || !ctrl.isInView || ctrl.prefersReducedMotion) {
+          ctrl.isLooping = false;
+          _SectionParallaxController.activeSineControllers.delete(ctrl);
+          continue;
+        }
+        if (ctrl.isTouchMode && timestamp !== void 0) {
+          const minInterval = 1e3 / ctrl.mobileFpsCap;
+          if (ctrl.lastTickTimestamp !== null && timestamp - ctrl.lastTickTimestamp < minInterval) {
+            continue;
+          }
+          ctrl.lastTickTimestamp = timestamp;
+        }
+        ctrl.updateParallax(timestamp);
+      }
+      if (_SectionParallaxController.activeSineControllers.size > 0) {
+        _SectionParallaxController.scheduleSharedTick();
+      }
+    };
+    const raf = typeof window !== "undefined" && typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
+    _SectionParallaxController.sharedRafId = raf(tick);
+  }
+  startPassiveLoop() {
+    if (this.isLooping || !this.isInView || this.prefersReducedMotion) return;
+    this.lastTickTimestamp = null;
+    this.isLooping = true;
+    _SectionParallaxController.activeSineControllers.add(this);
+    _SectionParallaxController.scheduleSharedTick();
+  }
+  stopPassiveLoop() {
+    this.isLooping = false;
+    _SectionParallaxController.activeSineControllers.delete(this);
+    if (_SectionParallaxController.activeSineControllers.size === 0 && _SectionParallaxController.sharedRafId !== null) {
+      if (typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(_SectionParallaxController.sharedRafId);
+      } else {
+        clearTimeout(_SectionParallaxController.sharedRafId);
+      }
+      _SectionParallaxController.sharedRafId = null;
+    }
+  }
+  requestUpdate() {
+    if (this.usesPassiveLoop()) {
+      this.startPassiveLoop();
+      return;
+    }
+    if (!this.isTicking && this.isInView) {
+      this.isTicking = true;
+      const raf = typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
+      raf(() => {
+        this.updateParallax();
+        this.isTicking = false;
+      });
+    }
+  }
+  updateParallax(timestamp) {
+    if (!this.section || !this.layer) return;
+    if (this.prefersReducedMotion) {
+      this.layer.style.transform = "translate3d(0, 0, 0)";
+      return;
+    }
+    if (this.scrollDirty) {
+      const rect = this.section.getBoundingClientRect();
+      const winHeight = this.isTouchMode ? this.stableWinHeight : window.innerHeight || 800;
+      this.cachedInRange = !(rect.bottom < -60 || rect.top > winHeight + 60);
+      if (this.cachedInRange) {
+        const totalRange = winHeight + rect.height;
+        const progress = (winHeight - rect.top) / totalRange;
+        const centeredProgress = Math.max(0, Math.min(1, progress)) - 0.5;
+        this.cachedScrollY = centeredProgress * this.scrollYRate;
+        this.cachedScrollX = centeredProgress * this.scrollXRate;
+      }
+      this.scrollDirty = false;
+    }
+    if (!this.cachedInRange) return;
+    const effectiveScrollScale = this.isTouchMode ? this.mobileScrollScale : 1;
+    const scrollY = this.cachedScrollY * effectiveScrollScale;
+    const scrollX = this.cachedScrollX * effectiveScrollScale;
+    let dynamicX = 0;
+    let dynamicY = 0;
+    if (this.isSineWave()) {
+      const now = timestamp ?? (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
+      const angle = now * 1e-3 * this.waveFrequency * this.waveSpeed + this.wavePhase;
+      const waveX = Math.sin(angle);
+      const waveY = Math.cos(angle * 0.85);
+      const waveAmp = this.isTouchMode ? this.mobileWaveScale : 1;
+      dynamicX = waveX * this.mouseXRate * waveAmp + (this.isTouchMode && this.tiltActive ? this.tiltX * this.mouseXRate * 0.35 : 0);
+      dynamicY = waveY * this.mouseYRate * waveAmp + (this.isTouchMode && this.tiltActive ? this.tiltY * this.mouseYRate * 0.35 : 0);
+    } else if (this.isTouchMode) {
+      if (this.tiltActive) {
+        dynamicX = this.tiltX * this.mouseXRate * 0.85;
+        dynamicY = this.tiltY * this.mouseYRate * 0.85;
+      } else {
+        const now = timestamp ?? (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
+        const angle = now * 1e-3 * this.waveFrequency * this.waveSpeed + this.wavePhase;
+        dynamicX = Math.sin(angle) * this.mouseXRate * this.mobileWaveScale;
+        dynamicY = Math.cos(angle * 0.85) * this.mouseYRate * this.mobileWaveScale;
+      }
+    } else {
+      this.currentMouseX += (this.targetMouseX - this.currentMouseX) * 0.12;
+      this.currentMouseY += (this.targetMouseY - this.currentMouseY) * 0.12;
+      if (Math.abs(this.targetMouseX - this.currentMouseX) > 2e-3 || Math.abs(this.targetMouseY - this.currentMouseY) > 2e-3) {
+        this.requestUpdate();
+      }
+      dynamicX = this.currentMouseX * this.mouseXRate;
+      dynamicY = this.currentMouseY * this.mouseYRate;
+    }
+    const totalX = scrollX + dynamicX;
+    const totalY = scrollY + dynamicY;
+    this.layer.style.transform = `translate3d(${totalX.toFixed(3)}px, ${totalY.toFixed(3)}px, 0)`;
+  }
+  destroy() {
+    this.stopPassiveLoop();
+    if (this.observer) {
+      this.observer.disconnect();
+      this.observer = null;
+    }
+    this.cleanupListeners.forEach((cleanup) => cleanup());
+    this.cleanupListeners = [];
+  }
+};
+__publicField(_SectionParallaxController, "activeSineControllers", /* @__PURE__ */ new Set());
+__publicField(_SectionParallaxController, "sharedRafId", null);
+var SectionParallaxController = _SectionParallaxController;
+
 // src/landing/layout/MotionToggle/MotionToggleController.ts
 function safeGetStorage(key) {
   try {
@@ -220,6 +663,7 @@ function safeSetStorage(key, val) {
 var _MotionToggleController = class _MotionToggleController {
   constructor() {
     __publicField(this, "motionBtn", null);
+    __publicField(this, "gyroBtn", null);
     __publicField(this, "jumpToTopBtn", null);
     __publicField(this, "host", null);
     __publicField(this, "isReduced", false);
@@ -228,17 +672,28 @@ var _MotionToggleController = class _MotionToggleController {
     __publicField(this, "lengthyTimeout");
     _MotionToggleController.instance = this;
     this.motionBtn = document.getElementById("btn-motion-toggle");
+    this.gyroBtn = document.getElementById("btn-gyro-toggle");
     this.jumpToTopBtn = document.getElementById("btn-jump-to-top");
     this.host = document.querySelector(".accessibility-btns-host");
     if (typeof window !== "undefined") {
-      window.__PARAFLOW_MOTION_CONTROLLER__ = this;
+      window.__MOTION_CONTROLLER__ = this;
     }
+    this.initInputCapability();
     this.initMotionState();
     this.bindEvents();
     this.initScrollDynamics();
   }
   static getInstance() {
     return _MotionToggleController.instance;
+  }
+  /**
+   * Check if the primary input device is a coarse touch screen without hover support
+   */
+  static isTouchDevice() {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    }
+    return false;
   }
   /**
    * Static query to check current motion state anywhere in the application
@@ -253,9 +708,7 @@ var _MotionToggleController = class _MotionToggleController {
     if (saved === "disabled") return true;
     if (saved === "enabled") return false;
     if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
-      const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-      const osReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      return isTouch || osReduced;
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     }
     return false;
   }
@@ -268,8 +721,25 @@ var _MotionToggleController = class _MotionToggleController {
       _MotionToggleController.listeners.delete(callback);
     };
   }
+  initInputCapability() {
+    if (typeof document === "undefined") return;
+    const syncCapability = () => {
+      const isTouch = _MotionToggleController.isTouchDevice();
+      document.documentElement.setAttribute("data-input-mode", isTouch ? "touch" : "pointer");
+      if (isTouch && isDeviceTiltSupported()) {
+        document.documentElement.setAttribute("data-gyro-available", "true");
+      } else {
+        document.documentElement.removeAttribute("data-gyro-available");
+      }
+    };
+    syncCapability();
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      const mq = window.matchMedia("(hover: none) and (pointer: coarse)");
+      mq.addEventListener?.("change", syncCapability);
+    }
+  }
   /**
-   * Determine initial motion state based on localStorage, touch capabilities, or OS preferences
+   * Determine initial motion state based on localStorage or OS preferences
    */
   initMotionState() {
     const savedPref = safeGetStorage(_MotionToggleController.STORAGE_KEY);
@@ -278,16 +748,35 @@ var _MotionToggleController = class _MotionToggleController {
     } else if (savedPref === "enabled") {
       this.isReduced = false;
     } else {
-      const isTouch = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
       const osReduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      this.isReduced = isTouch || osReduced;
+      this.isReduced = osReduced;
     }
     this.applyMotionState(this.isReduced, false);
+  }
+  syncGyroButton(active) {
+    if (!this.gyroBtn) return;
+    this.gyroBtn.classList.toggle("is-gyro-active", active);
+    this.gyroBtn.setAttribute("aria-pressed", active ? "true" : "false");
+    this.gyroBtn.setAttribute("aria-label", active ? "Disable tilt parallax" : "Enable tilt parallax");
+    this.gyroBtn.setAttribute("title", active ? "Disable tilt parallax" : "Enable tilt parallax");
   }
   /**
    * Bind click and keyboard toggle events
    */
   bindEvents() {
+    if (this.gyroBtn) {
+      this.gyroBtn.addEventListener("click", () => {
+        if (this.isReduced) return;
+        if (isDeviceTiltEnabled()) {
+          disableDeviceTilt();
+          this.syncGyroButton(false);
+        } else {
+          void enableDeviceTilt().then((granted) => {
+            this.syncGyroButton(granted);
+          });
+        }
+      });
+    }
     if (!this.motionBtn) return;
     this.motionBtn.addEventListener("click", () => {
       this.toggleMotion();
@@ -335,6 +824,8 @@ var _MotionToggleController = class _MotionToggleController {
     if (typeof document !== "undefined") {
       if (reduced) {
         document.documentElement.setAttribute(_MotionToggleController.ROOT_ATTR, "true");
+        disableDeviceTilt();
+        this.syncGyroButton(false);
       } else {
         document.documentElement.removeAttribute(_MotionToggleController.ROOT_ATTR);
       }
@@ -367,7 +858,7 @@ var _MotionToggleController = class _MotionToggleController {
     });
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("paraflow:motion-change", {
+        new CustomEvent(":motion-change", {
           detail: { isReduced: reduced }
         })
       );
@@ -413,11 +904,323 @@ var _MotionToggleController = class _MotionToggleController {
     this.lastScrollY = currentScrollY;
   }
 };
-__publicField(_MotionToggleController, "STORAGE_KEY", "paraflow_motion");
+__publicField(_MotionToggleController, "STORAGE_KEY", "tensorreader_motion");
 __publicField(_MotionToggleController, "ROOT_ATTR", "data-reduce-motion");
 __publicField(_MotionToggleController, "listeners", /* @__PURE__ */ new Set());
 __publicField(_MotionToggleController, "instance", null);
 var MotionToggleController = _MotionToggleController;
+
+// src/landing/controllers/MobileInteractionController.ts
+var TAP_PULSE_SELECTOR = [
+  "[data-tap-pulse]",
+  ".btn-primary",
+  ".btn-secondary",
+  ".btn-hero-download",
+  ".browser-btn",
+  ".demo-browser-pill",
+  ".ergo-fold-btn",
+  ".tier-secret-crown-btn",
+  ".tooltip-secret-crown-btn",
+  ".store-mystery-crown-card"
+].join(", ");
+var TOUCH_TOOLTIP_HOST_SELECTOR = ".bundle-fan-card, .bundle-float-tile, .bundle-master-hint-corner";
+var MobileInteractionController = class {
+  constructor() {
+    __publicField(this, "prefersReducedMotion", false);
+    __publicField(this, "spotlightGroups", []);
+    __publicField(this, "pulseTimers", /* @__PURE__ */ new WeakMap());
+    __publicField(this, "activePulseElements", /* @__PURE__ */ new Set());
+    __publicField(this, "cleanupListeners", []);
+    __publicField(this, "scrollRafPending", false);
+    this.prefersReducedMotion = MotionToggleController.isReducedMotion();
+    this.init();
+  }
+  init() {
+    if (typeof document === "undefined") return;
+    this.bindMotionListener();
+    this.bindTapPulse();
+    this.bindTouchTooltips();
+    this.bindSpotlightGroup("#practice .stage-column", "nearest-center");
+    this.bindSpotlightGroup(".tier-license-card", "nearest-center");
+    this.bindSpotlightGroup(".store-wave-banner", "in-view");
+    this.bindScrollTieBreaker();
+  }
+  bindMotionListener() {
+    const unlisten = MotionToggleController.addMotionListener((reduced) => {
+      this.prefersReducedMotion = reduced;
+      if (reduced) {
+        this.clearMotionEffects();
+      } else {
+        this.syncAllSpotlights();
+      }
+    });
+    this.cleanupListeners.push(unlisten);
+  }
+  clearMotionEffects() {
+    for (const group of this.spotlightGroups) {
+      for (const el of group.elements) {
+        el.classList.remove("is-spotlight");
+      }
+    }
+    for (const el of this.activePulseElements) {
+      el.classList.remove("is-tap-pulse");
+      const timer = this.pulseTimers.get(el);
+      if (timer !== void 0 && typeof window !== "undefined") {
+        window.clearTimeout(timer);
+      }
+      this.pulseTimers.delete(el);
+    }
+    this.activePulseElements.clear();
+  }
+  bindSpotlightGroup(selector, mode) {
+    if (typeof document === "undefined") return;
+    const elements = Array.from(document.querySelectorAll(selector));
+    if (elements.length === 0) return;
+    const group = {
+      elements,
+      mode,
+      intersecting: /* @__PURE__ */ new Set(),
+      observer: null
+    };
+    if (typeof IntersectionObserver !== "undefined") {
+      const rootMargin = mode === "nearest-center" ? "-20% 0px -20% 0px" : "-10% 0px -10% 0px";
+      group.observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target;
+            if (entry.isIntersecting) {
+              group.intersecting.add(el);
+            } else {
+              group.intersecting.delete(el);
+            }
+          }
+          this.syncGroup(group);
+        },
+        { rootMargin, threshold: [0, 0.25, 0.5, 0.75, 1] }
+      );
+      for (const el of elements) {
+        group.observer.observe(el);
+      }
+    }
+    this.spotlightGroups.push(group);
+  }
+  syncGroup(group) {
+    if (this.prefersReducedMotion || group.intersecting.size === 0) {
+      for (const el of group.elements) {
+        el.classList.remove("is-spotlight");
+      }
+      return;
+    }
+    if (group.mode === "in-view") {
+      for (const el of group.elements) {
+        el.classList.toggle("is-spotlight", group.intersecting.has(el));
+      }
+      return;
+    }
+    const winHeight = typeof window !== "undefined" ? window.innerHeight || 800 : 800;
+    const targetY = winHeight * 0.48;
+    let bestEl = null;
+    let bestDist = Infinity;
+    for (const el of group.intersecting) {
+      const rect = el.getBoundingClientRect();
+      const centerY = rect.top + rect.height * 0.5;
+      const dist = Math.abs(centerY - targetY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestEl = el;
+      }
+    }
+    for (const el of group.elements) {
+      el.classList.toggle("is-spotlight", el === bestEl);
+    }
+  }
+  syncAllSpotlights() {
+    for (const group of this.spotlightGroups) {
+      this.syncGroup(group);
+    }
+  }
+  bindScrollTieBreaker() {
+    if (typeof window === "undefined") return;
+    const onScroll = () => {
+      if (this.prefersReducedMotion || this.scrollRafPending) return;
+      const hasActive = this.spotlightGroups.some(
+        (g) => g.mode === "nearest-center" && g.intersecting.size > 1
+      );
+      if (!hasActive) return;
+      this.scrollRafPending = true;
+      const raf = typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => window.setTimeout(cb, 16);
+      raf(() => {
+        this.scrollRafPending = false;
+        this.syncAllSpotlights();
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    this.cleanupListeners.push(() => {
+      window.removeEventListener("scroll", onScroll);
+    });
+  }
+  bindTapPulse() {
+    if (typeof document === "undefined") return;
+    const onPointerDown = (e) => {
+      if (this.prefersReducedMotion) return;
+      const ptr = e;
+      if (ptr.pointerType && ptr.pointerType !== "touch") return;
+      const target = e.target?.closest(TAP_PULSE_SELECTOR);
+      if (!target) return;
+      target.classList.add("is-tap-pulse");
+      this.activePulseElements.add(target);
+      const existingTimer = this.pulseTimers.get(target);
+      if (existingTimer !== void 0 && typeof window !== "undefined") {
+        window.clearTimeout(existingTimer);
+      }
+      if (typeof window !== "undefined") {
+        const timer = window.setTimeout(() => {
+          target.classList.remove("is-tap-pulse");
+          this.pulseTimers.delete(target);
+          this.activePulseElements.delete(target);
+        }, 360);
+        this.pulseTimers.set(target, timer);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+    this.cleanupListeners.push(() => {
+      document.removeEventListener("pointerdown", onPointerDown);
+    });
+  }
+  closeAllTooltips(except) {
+    if (typeof document === "undefined") return;
+    const openHosts = document.querySelectorAll(".is-tooltip-open");
+    for (const host of openHosts) {
+      if (host !== except) {
+        host.classList.remove("is-tooltip-open");
+        if (host.classList.contains("bundle-master-hint-corner")) {
+          host.setAttribute("aria-expanded", "false");
+        }
+      }
+    }
+  }
+  bindTouchTooltips() {
+    if (typeof document === "undefined") return;
+    const onClick = (e) => {
+      const target = e.target;
+      if (!target) return;
+      const crownEl = target.closest("[data-secret-crown]");
+      if (crownEl && !crownEl.classList.contains("store-mystery-crown-card")) {
+        return;
+      }
+      const host = target.closest(TOUCH_TOOLTIP_HOST_SELECTOR);
+      if (!host) {
+        this.closeAllTooltips();
+        return;
+      }
+      if (host.classList.contains("bundle-master-hint-corner")) {
+        if (!host.classList.contains("is-tooltip-open")) {
+          e.preventDefault();
+          this.closeAllTooltips(host);
+          host.classList.add("is-tooltip-open");
+          host.setAttribute("aria-expanded", "true");
+        } else {
+          host.classList.remove("is-tooltip-open");
+          host.setAttribute("aria-expanded", "false");
+        }
+        return;
+      }
+      const wasOpen = host.classList.contains("is-tooltip-open");
+      this.closeAllTooltips(host);
+      host.classList.toggle("is-tooltip-open", !wasOpen);
+    };
+    document.addEventListener("click", onClick);
+    this.cleanupListeners.push(() => {
+      document.removeEventListener("click", onClick);
+    });
+  }
+  destroy() {
+    this.clearMotionEffects();
+    this.closeAllTooltips();
+    for (const group of this.spotlightGroups) {
+      group.observer?.disconnect();
+    }
+    this.spotlightGroups = [];
+    for (const cleanup of this.cleanupListeners) {
+      cleanup();
+    }
+    this.cleanupListeners = [];
+    if (typeof document !== "undefined") {
+      delete document.documentElement.dataset.mobileInteractionsBound;
+    }
+  }
+};
+var activeController = null;
+function initMobileInteractions() {
+  if (typeof document === "undefined" || !MotionToggleController.isTouchDevice()) {
+    return null;
+  }
+  if (document.documentElement.dataset.mobileInteractionsBound === "true") {
+    return activeController;
+  }
+  document.documentElement.dataset.mobileInteractionsBound = "true";
+  activeController = new MobileInteractionController();
+  return activeController;
+}
+
+// src/landing/controllers/LandingShellBootstrap.ts
+function hydrateIsland(sectionId, factory, rootMargin = "250px") {
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+  if (typeof IntersectionObserver === "undefined") {
+    factory();
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          obs.disconnect();
+          factory();
+          break;
+        }
+      }
+    },
+    { rootMargin }
+  );
+  observer.observe(section);
+}
+function onDomReady(fn) {
+  if (typeof document === "undefined") return;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fn);
+  } else {
+    fn();
+  }
+}
+function initShellCore() {
+  if (typeof document !== "undefined" && document.body) {
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        document.body.classList.add("page-ready");
+      }).catch(() => {
+        document.body.classList.add("page-ready");
+      });
+    } else {
+      document.body.classList.add("page-ready");
+    }
+  }
+  new NavigationController();
+  new MotionToggleController();
+  initMobileInteractions();
+  if (typeof window !== "undefined" && window.location.hash) {
+    const hash = window.location.hash;
+    try {
+      const target = document.querySelector(hash);
+      if (target && typeof target.scrollIntoView === "function") {
+        setTimeout(() => {
+          target.scrollIntoView({ behavior: "smooth" });
+        }, 150);
+      }
+    } catch {
+    }
+  }
+}
 
 // src/landing/sections/Hero/HeroCarouselController.ts
 var HeroCarouselController = class {
@@ -842,7 +1645,7 @@ var PASSAGES = {
   },
   microkernel: {
     title: "Microkernel Playback Architecture",
-    text: `A resilient speed reading architecture separates playback scheduling from DOM mutation. In ParaFlow, the core engine functions as a decoupled microkernel operating on an immutable token stream. Tokens are pre-processed to identify punctuation weights, clause boundaries, and foveal coordinates. The playback loop uses high-precision monotonic clock scheduling, adjusting the delay dynamically between frames. Because browser layout engines can thrash under rapid updates, visual rendering is batched into dedicated presentation components mounted within an isolated Shadow Root. Ghost line and lookahead contexts are extracted as sliding slices, ensuring that cognitive anchors remain consistent across varying reading velocities.`
+    text: `A resilient speed reading architecture separates playback scheduling from DOM mutation. In Tensor Reader, the core engine functions as a decoupled microkernel operating on an immutable token stream. Tokens are pre-processed to identify punctuation weights, clause boundaries, and foveal coordinates. The playback loop uses high-precision monotonic clock scheduling, adjusting the delay dynamically between frames. Because browser layout engines can thrash under rapid updates, visual rendering is batched into dedicated presentation components mounted within an isolated Shadow Root. Ghost line and lookahead contexts are extracted as sliding slices, ensuring that cognitive anchors remain consistent across varying reading velocities.`
   },
   flowstate: {
     title: "Neurobiology of the Reading Flow State",
@@ -850,7 +1653,7 @@ var PASSAGES = {
   },
   ergonomics: {
     title: "Parafoveal Ocular Ergonomics",
-    text: `Ocular alignment during prolonged speed-reading sessions requires rigorous ergonomic calibration. Traditional computer interfaces position content in the geometric center of the display, which often forces an unnatural upward gaze or promotes neck strain. ParaFlow applies a normalized focal baseline at thirty-eight percent from the viewport ceiling, corresponding to the Golden Ratio and matching the human ocular resting angle of ten to fifteen degrees downward. At a viewing distance of sixty centimeters, the foveal zone encompasses approximately three to four letters. The active reticle guide centers directly over the optimal recognition character, eliminating the need for exploratory corrective micro-saccades.`
+    text: `Ocular alignment during prolonged speed-reading sessions requires rigorous ergonomic calibration. Traditional computer interfaces position content in the geometric center of the display, which often forces an unnatural upward gaze or promotes neck strain. Tensor Reader applies a normalized focal baseline at thirty-eight percent from the viewport ceiling, corresponding to the Golden Ratio and matching the human ocular resting angle of ten to fifteen degrees downward. At a viewing distance of sixty centimeters, the foveal zone encompasses approximately three to four letters. The active reticle guide centers directly over the optimal recognition character, eliminating the need for exploratory corrective micro-saccades.`
   }
 };
 var ReadingToken = class {
@@ -1106,52 +1909,6 @@ var SlidingWindowSimulator = class {
 };
 var DemoSandboxController = SlidingWindowSimulator;
 
-// src/landing/sections/Ergonomics/ErgoFoldController.ts
-var ErgoFoldController = class {
-  constructor() {
-    __publicField(this, "wrapper");
-    __publicField(this, "btn");
-    __publicField(this, "btnText");
-    __publicField(this, "showMoreText");
-    __publicField(this, "collapseText");
-    this.wrapper = document.getElementById("ergoFoldWrapper");
-    this.btn = document.getElementById("ergoFoldBtn");
-    this.btnText = this.btn?.querySelector(".ergo-fold-btn-text") || null;
-    this.showMoreText = this.btnText?.textContent || "Show Full Ergonomics Guide";
-    this.collapseText = "Collapse Ergonomics Guide";
-    if (!this.wrapper || !this.btn) return;
-    this.bindEvents();
-  }
-  bindEvents() {
-    if (!this.btn || !this.wrapper) return;
-    this.btn.addEventListener("click", () => {
-      if (!this.wrapper || !this.btn) return;
-      const isCollapsed = this.wrapper.classList.contains("is-collapsed");
-      if (isCollapsed) {
-        this.wrapper.classList.remove("is-collapsed");
-        this.wrapper.classList.add("is-expanded");
-        this.btn.setAttribute("aria-expanded", "true");
-        if (this.btnText) {
-          this.btnText.textContent = this.collapseText;
-          this.btnText.setAttribute("data-i18n", "ergoFoldCollapse");
-        }
-      } else {
-        this.wrapper.classList.remove("is-expanded");
-        this.wrapper.classList.add("is-collapsed");
-        this.btn.setAttribute("aria-expanded", "false");
-        if (this.btnText) {
-          this.btnText.textContent = this.showMoreText;
-          this.btnText.setAttribute("data-i18n", "ergoFoldShowMore");
-        }
-        const rect = this.wrapper.getBoundingClientRect();
-        if (rect.top < 80) {
-          this.wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }
-    });
-  }
-};
-
 // src/landing/sections/Ergonomics/ErgoStudioController.ts
 var ErgoStudioController = class {
   constructor() {
@@ -1218,29 +1975,87 @@ var DownloadSlingshotController = class {
     __publicField(this, "issueCard");
     __publicField(this, "actionRow");
     __publicField(this, "prefersReducedMotion", false);
+    __publicField(this, "isTouch", false);
+    __publicField(this, "pulseTimer", null);
+    __publicField(this, "triggeredCards", /* @__PURE__ */ new WeakSet());
+    __publicField(this, "observer", null);
     this.featureCard = document.getElementById("btn-feature-idea");
     this.issueCard = document.getElementById("btn-issue-report");
     this.actionRow = document.getElementById("download-action-row");
     if (!this.featureCard || !this.issueCard || !this.actionRow) {
       return;
     }
+    this.isTouch = MotionToggleController.isTouchDevice();
     this.prefersReducedMotion = MotionToggleController.isReducedMotion();
     MotionToggleController.addMotionListener((reduced) => {
       this.prefersReducedMotion = reduced;
       if (reduced) {
+        this.clearPulseTimer();
         this.handleLeave();
       }
     });
     this.init();
   }
+  clearPulseTimer() {
+    if (this.pulseTimer !== null && typeof window !== "undefined") {
+      window.clearTimeout(this.pulseTimer);
+      this.pulseTimer = null;
+    }
+  }
+  triggerTimedSlingshot(kind, durationMs) {
+    if (this.prefersReducedMotion) return;
+    this.clearPulseTimer();
+    if (kind === "feature") {
+      this.handleFeatureEnter();
+    } else {
+      this.handleIssueEnter();
+    }
+    if (typeof window !== "undefined") {
+      this.pulseTimer = window.setTimeout(() => {
+        this.pulseTimer = null;
+        this.handleLeave();
+      }, durationMs);
+    }
+  }
   init() {
     if (!this.featureCard || !this.issueCard || !this.actionRow) return;
-    this.featureCard.addEventListener("pointerenter", () => this.handleFeatureEnter(), { passive: true });
-    this.featureCard.addEventListener("pointerleave", () => this.handleLeave(), { passive: true });
+    if (!this.isTouch) {
+      this.featureCard.addEventListener("pointerenter", () => this.handleFeatureEnter(), { passive: true });
+      this.featureCard.addEventListener("pointerleave", () => this.handleLeave(), { passive: true });
+      this.issueCard.addEventListener("pointerenter", () => this.handleIssueEnter(), { passive: true });
+      this.issueCard.addEventListener("pointerleave", () => this.handleLeave(), { passive: true });
+    } else {
+      this.featureCard.addEventListener("pointerdown", (e) => {
+        if (e.pointerType && e.pointerType !== "touch") return;
+        this.triggerTimedSlingshot("feature", 750);
+      }, { passive: true });
+      this.issueCard.addEventListener("pointerdown", (e) => {
+        if (e.pointerType && e.pointerType !== "touch") return;
+        this.triggerTimedSlingshot("issue", 750);
+      }, { passive: true });
+      if (typeof IntersectionObserver !== "undefined") {
+        this.observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const card = entry.target;
+              if (entry.isIntersecting) {
+                if (!this.triggeredCards.has(card) && !this.prefersReducedMotion) {
+                  this.triggeredCards.add(card);
+                  this.triggerTimedSlingshot(card === this.featureCard ? "feature" : "issue", 850);
+                }
+              } else {
+                this.triggeredCards.delete(card);
+              }
+            }
+          },
+          { rootMargin: "-25% 0px -25% 0px", threshold: 0.45 }
+        );
+        this.observer.observe(this.featureCard);
+        this.observer.observe(this.issueCard);
+      }
+    }
     this.featureCard.addEventListener("focus", () => this.handleFeatureEnter(), { passive: true });
     this.featureCard.addEventListener("blur", () => this.handleLeave(), { passive: true });
-    this.issueCard.addEventListener("pointerenter", () => this.handleIssueEnter(), { passive: true });
-    this.issueCard.addEventListener("pointerleave", () => this.handleLeave(), { passive: true });
     this.issueCard.addEventListener("focus", () => this.handleIssueEnter(), { passive: true });
     this.issueCard.addEventListener("blur", () => this.handleLeave(), { passive: true });
   }
@@ -1249,291 +2064,18 @@ var DownloadSlingshotController = class {
     this.actionRow.classList.remove("pulling-right");
     this.actionRow.classList.add("pulling-left");
     this.featureCard.classList.add("is-active-hover");
-    this.retriggerAnimation(this.featureCard);
   }
   handleIssueEnter() {
     if (!this.actionRow || !this.issueCard || this.prefersReducedMotion) return;
     this.actionRow.classList.remove("pulling-left");
     this.actionRow.classList.add("pulling-right");
     this.issueCard.classList.add("is-active-hover");
-    this.retriggerAnimation(this.issueCard);
   }
   handleLeave() {
     if (!this.actionRow) return;
     this.actionRow.classList.remove("pulling-left", "pulling-right");
     if (this.featureCard) this.featureCard.classList.remove("is-active-hover");
     if (this.issueCard) this.issueCard.classList.remove("is-active-hover");
-  }
-  retriggerAnimation(card) {
-    const iconWrapper = card.querySelector(".slingshot-icon-wrapper");
-    if (!iconWrapper) return;
-    iconWrapper.style.animation = "none";
-    void iconWrapper.offsetWidth;
-    iconWrapper.style.animation = "";
-  }
-};
-
-// src/landing/controllers/SectionParallaxController.ts
-var SectionParallaxController = class {
-  constructor(options) {
-    __publicField(this, "section");
-    __publicField(this, "layer");
-    __publicField(this, "scrollYRate");
-    __publicField(this, "scrollXRate");
-    __publicField(this, "mouseXRate");
-    __publicField(this, "mouseYRate");
-    __publicField(this, "parallaxType");
-    __publicField(this, "waveSpeed");
-    __publicField(this, "waveFrequency");
-    __publicField(this, "wavePhase");
-    __publicField(this, "isTicking", false);
-    __publicField(this, "isLooping", false);
-    __publicField(this, "isInView", false);
-    __publicField(this, "rafId", null);
-    __publicField(this, "observer", null);
-    __publicField(this, "cleanupListeners", []);
-    // gyroscope / pointer (normalized -1 to +1)
-    __publicField(this, "targetMouseX", 0);
-    __publicField(this, "targetMouseY", 0);
-    __publicField(this, "currentMouseX", 0);
-    __publicField(this, "currentMouseY", 0);
-    __publicField(this, "prefersReducedMotion", false);
-    const {
-      sectionId,
-      layerId,
-      type,
-      parallaxType,
-      scrollYRate = -100,
-      scrollXRate = 0,
-      mouseXRate = 20,
-      mouseYRate = 15,
-      waveSpeed = 0.3,
-      waveFrequency = 1.05,
-      wavePhase = 0
-    } = options;
-    this.section = document.getElementById(sectionId);
-    this.layer = document.getElementById(layerId);
-    this.scrollYRate = scrollYRate;
-    this.scrollXRate = scrollXRate;
-    this.mouseXRate = mouseXRate;
-    this.mouseYRate = mouseYRate;
-    this.waveSpeed = waveSpeed;
-    this.waveFrequency = waveFrequency;
-    this.wavePhase = wavePhase;
-    const requestedType = parallaxType || type;
-    if (requestedType) {
-      this.parallaxType = requestedType;
-    } else if (sectionId === "download" || this.section?.classList.contains("section-download")) {
-      this.parallaxType = "sine-wave";
-    } else {
-      this.parallaxType = "pointer";
-    }
-    if (!this.section || !this.layer) return;
-    this.prefersReducedMotion = MotionToggleController.isReducedMotion();
-    this.init();
-  }
-  isSineWave() {
-    return this.parallaxType === "sine-wave" || this.parallaxType === "wave" || this.parallaxType === "passive-wave" || this.parallaxType === "passive";
-  }
-  getParallaxType() {
-    return this.parallaxType;
-  }
-  init() {
-    if (!this.section) return;
-    if (this.isSineWave() && this.layer) {
-      this.layer.style.transition = "none";
-    }
-    if (typeof IntersectionObserver !== "undefined") {
-      this.observer = new IntersectionObserver((entries) => {
-        this.isInView = entries[0]?.isIntersecting ?? true;
-        if (this.isInView) {
-          if (this.isSineWave()) {
-            this.startPassiveLoop();
-          } else {
-            this.requestUpdate();
-          }
-        } else {
-          if (this.isSineWave()) {
-            this.stopPassiveLoop();
-          }
-        }
-      }, { rootMargin: "120px 0px 120px 0px" });
-      this.observer.observe(this.section);
-    } else {
-      this.isInView = true;
-    }
-    const onScroll = () => {
-      if (!this.isSineWave()) {
-        this.requestUpdate();
-      }
-    };
-    const onResize = () => {
-      if (!this.isSineWave()) {
-        this.requestUpdate();
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
-    this.cleanupListeners.push(() => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-    });
-    if (!this.isSineWave()) {
-      const onPointerMove = (e) => {
-        if (!this.isInView || this.prefersReducedMotion || !this.section) return;
-        const rect = this.section.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          this.targetMouseX = (e.clientX - rect.left) / rect.width * 2 - 1;
-          this.targetMouseY = (e.clientY - rect.top) / rect.height * 2 - 1;
-          this.requestUpdate();
-        }
-      };
-      const onPointerLeave = () => {
-        this.targetMouseX = 0;
-        this.targetMouseY = 0;
-        this.requestUpdate();
-      };
-      this.section.addEventListener("pointermove", onPointerMove, { passive: true });
-      this.section.addEventListener("pointerleave", onPointerLeave, { passive: true });
-      this.cleanupListeners.push(() => {
-        this.section?.removeEventListener("pointermove", onPointerMove);
-        this.section?.removeEventListener("pointerleave", onPointerLeave);
-      });
-    }
-    const unlistenMotion = MotionToggleController.addMotionListener((reduced) => {
-      this.prefersReducedMotion = reduced;
-      if (reduced) {
-        if (this.isSineWave()) {
-          this.stopPassiveLoop();
-        }
-        if (this.layer) {
-          this.layer.style.transform = "translate3d(0, 0, 0)";
-        }
-      } else {
-        if (this.isSineWave()) {
-          this.startPassiveLoop();
-        } else {
-          this.requestUpdate();
-        }
-      }
-    });
-    this.cleanupListeners.push(unlistenMotion);
-    if (typeof window !== "undefined") {
-      const onMotionChange = (e) => {
-        const customEvent = e;
-        if (customEvent.detail && typeof customEvent.detail.isReduced === "boolean") {
-          this.prefersReducedMotion = customEvent.detail.isReduced;
-          if (this.prefersReducedMotion) {
-            if (this.isSineWave()) {
-              this.stopPassiveLoop();
-            }
-            if (this.layer) this.layer.style.transform = "translate3d(0, 0, 0)";
-          } else {
-            if (this.isSineWave()) {
-              this.startPassiveLoop();
-            } else {
-              this.requestUpdate();
-            }
-          }
-        }
-      };
-      window.addEventListener("paraflow:motion-change", onMotionChange);
-      this.cleanupListeners.push(() => {
-        window.removeEventListener("paraflow:motion-change", onMotionChange);
-      });
-    }
-    if (this.isSineWave()) {
-      this.startPassiveLoop();
-    } else {
-      this.updateParallax();
-    }
-  }
-  startPassiveLoop() {
-    if (this.isLooping || !this.isInView || this.prefersReducedMotion) return;
-    this.isLooping = true;
-    const loop = (timestamp) => {
-      if (!this.isLooping || !this.isInView || this.prefersReducedMotion) {
-        this.isLooping = false;
-        this.rafId = null;
-        return;
-      }
-      this.updateParallax(timestamp);
-      const raf2 = typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
-      this.rafId = raf2(loop);
-    };
-    const raf = typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
-    this.rafId = raf(loop);
-  }
-  stopPassiveLoop() {
-    this.isLooping = false;
-    if (this.rafId !== null) {
-      if (typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
-        window.cancelAnimationFrame(this.rafId);
-      } else {
-        clearTimeout(this.rafId);
-      }
-      this.rafId = null;
-    }
-  }
-  requestUpdate() {
-    if (this.isSineWave()) {
-      this.startPassiveLoop();
-      return;
-    }
-    if (!this.isTicking && this.isInView) {
-      this.isTicking = true;
-      const raf = typeof window.requestAnimationFrame === "function" ? (cb) => window.requestAnimationFrame(cb) : (cb) => setTimeout(cb, 16);
-      raf(() => {
-        this.updateParallax();
-        this.isTicking = false;
-      });
-    }
-  }
-  updateParallax(timestamp) {
-    const isReduced = this.prefersReducedMotion || MotionToggleController.isReducedMotion();
-    if (!this.section || !this.layer) return;
-    if (isReduced) {
-      this.layer.style.transform = "translate3d(0, 0, 0)";
-      return;
-    }
-    const rect = this.section.getBoundingClientRect();
-    const winHeight = window.innerHeight || 800;
-    if (rect.bottom < -60 || rect.top > winHeight + 60) return;
-    const totalRange = winHeight + rect.height;
-    const progress = (winHeight - rect.top) / totalRange;
-    const centeredProgress = Math.max(0, Math.min(1, progress)) - 0.5;
-    const scrollY = centeredProgress * this.scrollYRate;
-    const scrollX = centeredProgress * this.scrollXRate;
-    let dynamicX = 0;
-    let dynamicY = 0;
-    if (this.isSineWave()) {
-      const now = timestamp ?? (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
-      const angle = now * 1e-3 * this.waveFrequency * this.waveSpeed + this.wavePhase;
-      const waveX = Math.sin(angle);
-      const waveY = Math.cos(angle * 0.85);
-      dynamicX = waveX * this.mouseXRate;
-      dynamicY = waveY * this.mouseYRate;
-    } else {
-      this.currentMouseX += (this.targetMouseX - this.currentMouseX) * 0.12;
-      this.currentMouseY += (this.targetMouseY - this.currentMouseY) * 0.12;
-      if (Math.abs(this.targetMouseX - this.currentMouseX) > 2e-3 || Math.abs(this.targetMouseY - this.currentMouseY) > 2e-3) {
-        this.requestUpdate();
-      }
-      dynamicX = this.currentMouseX * this.mouseXRate;
-      dynamicY = this.currentMouseY * this.mouseYRate;
-    }
-    const totalX = scrollX + dynamicX;
-    const totalY = scrollY + dynamicY;
-    this.layer.style.transform = `translate3d(${totalX.toFixed(1)}px, ${totalY.toFixed(1)}px, 0)`;
-  }
-  destroy() {
-    this.stopPassiveLoop();
-    if (this.observer) {
-      this.observer.disconnect();
-      this.observer = null;
-    }
-    this.cleanupListeners.forEach((cleanup) => cleanup());
-    this.cleanupListeners = [];
   }
 };
 
@@ -1596,123 +2138,52 @@ var I18nLandingController = class {
   }
 };
 
-// src/landing/client.ts
-function hydrateIsland(sectionId, factory, rootMargin = "250px") {
-  const section = document.getElementById(sectionId);
-  if (!section) return;
-  if (typeof IntersectionObserver === "undefined") {
-    factory();
-    return;
-  }
-  const observer = new IntersectionObserver(
-    (entries, obs) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          obs.disconnect();
-          factory();
-          break;
-        }
-      }
-    },
-    { rootMargin }
-  );
-  observer.observe(section);
-}
-function initApp() {
-  if (typeof document !== "undefined" && document.body) {
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        document.body.classList.add("page-ready");
-      }).catch(() => {
-        document.body.classList.add("page-ready");
-      });
-    } else {
-      document.body.classList.add("page-ready");
-    }
-  }
+// src/landing/controllers/HomeIslandsBootstrap.ts
+function initHomeIslands() {
   const i18n = new I18nLandingController();
   i18n.init();
-  new NavigationController();
-  new MotionToggleController();
   new HeroCarouselController();
-  hydrateIsland("mission", () => {
+  hydrateIsland("demo", () => {
     new SectionParallaxController({
-      sectionId: "mission",
+      sectionId: "demo",
       layerId: "parallax-layer-land",
       scrollYRate: -65,
       scrollXRate: 20,
       mouseXRate: 15,
-      mouseYRate: 10
+      mouseYRate: 10,
+      waveSpeed: 0.45,
+      wavePhase: 0
     });
     new SectionParallaxController({
-      sectionId: "mission",
+      sectionId: "demo",
       layerId: "parallax-layer-dust-far",
       scrollYRate: -35,
       scrollXRate: 10,
       mouseXRate: 8,
-      mouseYRate: 6
+      mouseYRate: 6,
+      waveSpeed: 0.45,
+      wavePhase: 1.5
     });
     new SectionParallaxController({
-      sectionId: "mission",
+      sectionId: "demo",
       layerId: "parallax-layer-dust-mid",
       scrollYRate: -110,
       scrollXRate: -30,
       mouseXRate: 28,
-      mouseYRate: 20
+      mouseYRate: 20,
+      waveSpeed: 0.45,
+      wavePhase: 3
     });
     new SectionParallaxController({
-      sectionId: "mission",
+      sectionId: "demo",
       layerId: "parallax-layer-dust-near",
       scrollYRate: -200,
       scrollXRate: 55,
       mouseXRate: 48,
-      mouseYRate: 35
+      mouseYRate: 35,
+      waveSpeed: 0.45,
+      wavePhase: 4.5
     });
-  });
-  hydrateIsland("cognitive-science", () => {
-    new SectionParallaxController({
-      sectionId: "cognitive-science",
-      layerId: "parallax-layer-grid-station",
-      scrollYRate: 0,
-      scrollXRate: 0,
-      mouseXRate: 0,
-      mouseYRate: 0
-    });
-    new SectionParallaxController({
-      sectionId: "cognitive-science",
-      layerId: "parallax-layer-grid-window",
-      scrollYRate: -45,
-      scrollXRate: -15,
-      mouseXRate: -10,
-      mouseYRate: -8
-    });
-    new SectionParallaxController({
-      sectionId: "cognitive-science",
-      layerId: "parallax-layer-grid-far",
-      scrollYRate: -95,
-      scrollXRate: 25,
-      mouseXRate: 20,
-      mouseYRate: 14
-    });
-    new SectionParallaxController({
-      sectionId: "cognitive-science",
-      layerId: "parallax-layer-grid-near",
-      scrollYRate: -175,
-      scrollXRate: -45,
-      mouseXRate: -35,
-      mouseYRate: -25
-    });
-    new SectionParallaxController({
-      sectionId: "cognitive-science",
-      layerId: "parallax-layer-grid-dust",
-      scrollYRate: -245,
-      scrollXRate: 60,
-      mouseXRate: 48,
-      mouseYRate: 32
-    });
-    new CognitiveSliderController();
-  });
-  hydrateIsland("demo", () => {
     const elements = {
       passageTitle: document.getElementById("demo-passage-title"),
       statusBadge: document.getElementById("demo-status"),
@@ -1733,6 +2204,57 @@ function initApp() {
       new DemoSandboxController(elements);
     }
   });
+  hydrateIsland("cognitive-science", () => {
+    new SectionParallaxController({
+      sectionId: "cognitive-science",
+      layerId: "parallax-layer-grid-station",
+      scrollYRate: 0,
+      scrollXRate: 0,
+      mouseXRate: 0,
+      mouseYRate: 0
+    });
+    new SectionParallaxController({
+      sectionId: "cognitive-science",
+      layerId: "parallax-layer-grid-window",
+      scrollYRate: -45,
+      scrollXRate: -15,
+      mouseXRate: -10,
+      mouseYRate: -8,
+      waveSpeed: 0.42,
+      wavePhase: 1.1
+    });
+    new SectionParallaxController({
+      sectionId: "cognitive-science",
+      layerId: "parallax-layer-grid-far",
+      scrollYRate: -95,
+      scrollXRate: 25,
+      mouseXRate: 20,
+      mouseYRate: 14,
+      waveSpeed: 0.42,
+      wavePhase: 2.5
+    });
+    new SectionParallaxController({
+      sectionId: "cognitive-science",
+      layerId: "parallax-layer-grid-near",
+      scrollYRate: -175,
+      scrollXRate: -45,
+      mouseXRate: -35,
+      mouseYRate: -25,
+      waveSpeed: 0.42,
+      wavePhase: 3.9
+    });
+    new SectionParallaxController({
+      sectionId: "cognitive-science",
+      layerId: "parallax-layer-grid-dust",
+      scrollYRate: -245,
+      scrollXRate: 60,
+      mouseXRate: 48,
+      mouseYRate: 32,
+      waveSpeed: 0.42,
+      wavePhase: 5.2
+    });
+    new CognitiveSliderController();
+  });
   hydrateIsland("practice", () => {
     new SectionParallaxController({
       sectionId: "practice",
@@ -1740,7 +2262,9 @@ function initApp() {
       scrollYRate: -65,
       scrollXRate: 20,
       mouseXRate: 15,
-      mouseYRate: 10
+      mouseYRate: 10,
+      waveSpeed: 0.48,
+      wavePhase: 0.4
     });
     new SectionParallaxController({
       sectionId: "practice",
@@ -1748,7 +2272,9 @@ function initApp() {
       scrollYRate: -130,
       scrollXRate: -25,
       mouseXRate: -20,
-      mouseYRate: 16
+      mouseYRate: 16,
+      waveSpeed: 0.48,
+      wavePhase: 1.9
     });
     new SectionParallaxController({
       sectionId: "practice",
@@ -1756,7 +2282,9 @@ function initApp() {
       scrollYRate: -195,
       scrollXRate: 40,
       mouseXRate: 32,
-      mouseYRate: 24
+      mouseYRate: 24,
+      waveSpeed: 0.48,
+      wavePhase: 3.4
     });
     new SectionParallaxController({
       sectionId: "practice",
@@ -1764,11 +2292,12 @@ function initApp() {
       scrollYRate: -260,
       scrollXRate: -50,
       mouseXRate: -42,
-      mouseYRate: 32
+      mouseYRate: 32,
+      waveSpeed: 0.48,
+      wavePhase: 4.9
     });
   });
   hydrateIsland("ergonomics", () => {
-    new ErgoFoldController();
     new ErgoStudioController();
   });
   hydrateIsland("download", () => {
@@ -1780,6 +2309,7 @@ function initApp() {
       scrollXRate: 15,
       mouseXRate: 12,
       mouseYRate: 8,
+      waveSpeed: 0.85,
       wavePhase: 0
     });
     new SectionParallaxController({
@@ -1790,6 +2320,7 @@ function initApp() {
       scrollXRate: -25,
       mouseXRate: -22,
       mouseYRate: 16,
+      waveSpeed: 0.85,
       wavePhase: 2.1
     });
     new SectionParallaxController({
@@ -1800,27 +2331,19 @@ function initApp() {
       scrollXRate: 45,
       mouseXRate: 38,
       mouseYRate: 28,
+      waveSpeed: 0.85,
       wavePhase: 4.2
     });
     new DownloadSlingshotController();
   });
-  if (typeof window !== "undefined" && window.location.hash) {
-    const hash = window.location.hash;
-    const target = document.querySelector(hash);
-    if (target && typeof target.scrollIntoView === "function") {
-      setTimeout(() => {
-        target.scrollIntoView({ behavior: "smooth" });
-      }, 150);
-    }
-  }
 }
-if (typeof document !== "undefined") {
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initApp);
-  } else {
-    initApp();
-  }
+
+// <stdin>
+function initApp() {
+  initShellCore();
+  initHomeIslands();
 }
+onDomReady(initApp);
 export {
   initApp
 };
