@@ -426,7 +426,13 @@ a {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-  flex-shrink: 0;
+  min-width: 0;
+  flex-shrink: 1;
+}
+.brand-anchor > span:not(.ext-tagline) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .brand-anchor .ext-tagline {
   position: absolute;
@@ -1054,19 +1060,40 @@ body.nav-drawer-open {
   }
 }
 @media (max-width: 560px) {
-  .btn-github .btn-github-text {
-    display: none;
-  }
   .btn-github {
-    padding: 0.45rem 0.55rem;
+    display: none;
   }
 }
 @media (max-width: 480px) {
   .header-inner {
     gap: var(--space-xs);
+    padding-inline: 0.75rem;
   }
   .brand-anchor {
     font-size: var(--text-sm);
+  }
+  .brand-icon,
+  .brand-icon-hd,
+  .brand-icon-skeleton {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+  .header-actions {
+    gap: 0.35rem;
+  }
+  .btn-header-download {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .header-actions {
+    gap: 0.25rem;
+  }
+  .btn-header-store,
+  .btn-theme-toggle,
+  .btn-hamburger {
+    width: 2.05rem;
+    height: 2.05rem;
   }
 }
 
